@@ -55,7 +55,8 @@ SDK/runtime; additional libraries are declared in the manifest.
 
 The workflow builds on an x86_64 Ubuntu runner, checks the installed executable,
 graphics worker, desktop entry, icons, RCC resources and shared libraries, and
-attempts an offscreen startup. These are build/smoke checks, **not Steam Deck
+attempts an isolated offscreen startup against the **Platform runtime, not the
+SDK**. These are build/smoke checks, **not Steam Deck
 hardware, authentication or sync tests**.
 
 ## Deliberate first-build limits

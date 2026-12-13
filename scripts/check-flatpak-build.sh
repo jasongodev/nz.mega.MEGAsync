@@ -10,7 +10,7 @@ for resource in common qml light dark; do
     test -s "$build_dir/files/share/megasync/resources/Resources_${resource}.rcc"
 done
 
-dependencies="$(flatpak-builder --run "$build_dir" nz.mega.MEGAsync.yml \
+dependencies="$(flatpak build --runtime --readonly "$build_dir" \
     ldd /app/bin/megasync /app/bin/mega-desktop-app-gfxworker)"
 printf '%s\n' "$dependencies"
 if grep -q 'not found' <<< "$dependencies"; then
@@ -19,8 +19,12 @@ if grep -q 'not found' <<< "$dependencies"; then
 fi
 
 set +e
-flatpak-builder --run "$build_dir" nz.mega.MEGAsync.yml \
-    sh -c 'QT_QPA_PLATFORM=offscreen timeout 20 megasync --debug' > smoke-test.log 2>&1
+flatpak build --runtime --readonly \
+    --env=QT_QPA_PLATFORM=offscreen \
+    --env=XDG_CONFIG_HOME=/tmp/megasync-smoke-config \
+    --env=XDG_CACHE_HOME=/tmp/megasync-smoke-cache \
+    --env=XDG_DATA_HOME=/tmp/megasync-smoke-data \
+    "$build_dir" timeout 20 /app/bin/megasync --debug > smoke-test.log 2>&1
 status=$?
 set -e
 cat smoke-test.log

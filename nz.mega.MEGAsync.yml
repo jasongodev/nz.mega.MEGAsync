@@ -121,6 +121,21 @@ modules:
         tag: v3.1.12
         commit: c0396a055a01bc537d32f435aee11a9b7ed6f0b5
 
+  - name: libdeflate
+    buildsystem: cmake-ninja
+    config-opts:
+      - -DCMAKE_INSTALL_LIBDIR=lib
+      - -DLIBDEFLATE_BUILD_SHARED_LIB=ON
+      - -DLIBDEFLATE_BUILD_STATIC_LIB=OFF
+      - -DLIBDEFLATE_BUILD_GZIP=OFF
+    post-install:
+      - install -Dm644 COPYING /app/share/licenses/libdeflate/COPYING
+    sources:
+      - type: git
+        url: https://github.com/ebiggers/libdeflate.git
+        tag: v1.23
+        commit: 78051988f96dc8d8916310d8b24021f01bd9e102
+
   - name: openexr
     buildsystem: cmake-ninja
     config-opts:
@@ -129,6 +144,7 @@ modules:
       - -DOPENEXR_BUILD_TOOLS=OFF
       - -DOPENEXR_INSTALL_EXAMPLES=OFF
       - -DOPENEXR_FORCE_INTERNAL_DEFLATE=OFF
+      - -DFETCHCONTENT_FULLY_DISCONNECTED=ON
       - -DCMAKE_INSTALL_LIBDIR=lib
     post-install:
       - install -Dm644 LICENSE.md /app/share/licenses/openexr/LICENSE.md
