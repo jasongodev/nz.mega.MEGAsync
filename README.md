@@ -35,7 +35,7 @@ network access to Flathub and the declared source hosts.
 ```sh
 flatpak remote-add --user --if-not-exists flathub \
   https://dl.flathub.org/repo/flathub.flatpakrepo
-flatpak-builder --user --arch=x86_64 --force-clean \
+flatpak-builder --user --arch=x86_64 --force-clean --ccache \
   --install-deps-from=flathub --default-branch=test \
   --disable-rofiles-fuse --jobs=2 \
   --repo=test-repo build-dir nz.mega.MEGAsync.yml

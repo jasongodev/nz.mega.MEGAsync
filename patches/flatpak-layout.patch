@@ -37,3 +37,12 @@ diff --git a/src/MEGASync/platform/linux/PlatformImplementation.cpp b/src/MEGASy
 @@ -40,1 +40,1 @@ PlatformImplementation::PlatformImplementation()
 -    custom_icon = QString::fromUtf8("/usr/share/icons/hicolor/256x256/apps/mega.png");
 +    custom_icon = QString::fromUtf8("/app/share/icons/hicolor/256x256/apps/nz.mega.MEGAsync.png");
+diff --git a/src/MEGASync/mega/cmake/modules/sdklib_target.cmake b/src/MEGASync/mega/cmake/modules/sdklib_target.cmake
+--- a/src/MEGASync/mega/cmake/modules/sdklib_target.cmake
++++ b/src/MEGASync/mega/cmake/modules/sdklib_target.cmake
+@@ -469,5 +469,0 @@
+-if((NOT (WIN32 OR APPLE OR ANDROID)) AND CMAKE_CXX_STANDARD LESS_EQUAL 17)
+-    # Needed for std::experimental::filesystem
+-    # Needed for c++17 and std::filesystem for some compilers. Not needed starting in gcc9, but harmless.
+-    target_link_libraries(SDKlib PRIVATE stdc++fs)
+-endif()
