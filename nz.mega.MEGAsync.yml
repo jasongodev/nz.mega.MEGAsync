@@ -33,6 +33,9 @@ modules:
     no-autogen: true
     make-args:
       - shared
+      - libcryptopp.pc
+      - PREFIX=/app
+      - LIBDIR=/app/lib
     install-rule: install-lib
     make-install-args:
       - PREFIX=/app
@@ -41,6 +44,7 @@ modules:
       cflags: -fno-lto
       cxxflags: -fno-lto
     post-install:
+      - ln -s libcryptopp.pc /app/lib/pkgconfig/libcrypto++.pc
       - install -Dm644 License.txt /app/share/licenses/cryptopp/License.txt
     sources:
       - type: git
