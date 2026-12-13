@@ -83,6 +83,7 @@ modules:
     builddir: true
     config-opts:
       - -DCMAKE_POLICY_VERSION_MINIMUM=3.5
+      - -DCMAKE_INSTALL_LIBDIR=lib
       - -DBUILD_SHARED_LIBS=ON
     post-install:
       - install -Dm644 "${FLATPAK_BUILDER_BUILDDIR}/License.txt" /app/share/licenses/libzen/License.txt
