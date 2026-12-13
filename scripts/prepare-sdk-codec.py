@@ -10,6 +10,13 @@ from pathlib import Path
 
 def prepare(codec, source, sdk):
     port = sdk / "cmake" / "vcpkg_overlay_ports" / codec
+    # Source archives mix CRLF and LF; vcpkg normalizes these before patching.
+    for path in source.rglob("*"):
+        if path.suffix.lower() in {".c", ".cpp", ".h", ".hpp"}:
+            contents = path.read_bytes()
+            normalized = contents.replace(b"\r\n", b"\n")
+            if normalized != contents:
+                path.write_bytes(normalized)
     portfile = (port / "portfile.cmake").read_text()
     patch_block = portfile.split("PATCHES\n", 1)[1].split("\n)", 1)[0]
     for line in patch_block.splitlines():
