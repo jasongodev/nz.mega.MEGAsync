@@ -26,7 +26,9 @@ def prepare(codec, source, sdk):
         if not re.fullmatch(r"[\w.-]+\.patch", name):
             raise ValueError(f"Unexpected patch name: {name}")
         subprocess.run(
-            ["patch", "--batch", "--forward", "-p1", "-i", str((port / name).resolve())],
+            ["patch", "--batch", "--forward", "-p1"],
+            input=(port / name).read_text(),
+            text=True,
             cwd=source,
             check=True,
         )

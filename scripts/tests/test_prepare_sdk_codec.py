@@ -6,10 +6,18 @@ from pathlib import Path
 
 
 class PrepareCodecTests(unittest.TestCase):
-    def test_patch_accepts_both_archive_line_endings(self):
+    def test_patch_accepts_mixed_archive_and_patch_line_endings(self):
         helper = Path(__file__).resolve().parents[1] / "prepare-sdk-codec.py"
-        for ending in (b"\n", b"\r\n"):
-            with self.subTest(ending=ending), tempfile.TemporaryDirectory() as temporary:
+        for ending, patch_ending in (
+            (b"\n", b"\n"),
+            (b"\r\n", b"\n"),
+            (b"\n", b"\r\n"),
+            (b"\r\n", b"\r\n"),
+        ):
+            with (
+                self.subTest(ending=ending, patch_ending=patch_ending),
+                tempfile.TemporaryDirectory() as temporary,
+            ):
                 root = Path(temporary)
                 source = root / "source"
                 source.mkdir()
@@ -20,9 +28,9 @@ class PrepareCodecTests(unittest.TestCase):
                 (port / "portfile.cmake").write_text(
                     "vcpkg_from_github(\nPATCHES\n    change.patch\n)\n"
                 )
-                (port / "change.patch").write_text(
-                    "--- a/example.cpp\n+++ b/example.cpp\n"
-                    "@@ -1 +1 @@\n-before\n+after\n"
+                (port / "change.patch").write_bytes(
+                    b"--- a/example.cpp\n+++ b/example.cpp\n@@ -1 +1 @@\n"
+                    + b"-before" + patch_ending + b"+after" + patch_ending
                 )
                 (port / "CMakeLists.txt").write_text("project(codec)\n")
                 subprocess.run(
