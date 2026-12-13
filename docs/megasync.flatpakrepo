@@ -1,0 +1,7 @@
+[Flatpak Repo]
+Title=NaridaL MEGAsync Testing
+Url=https://naridal.github.io/nz.mega.MEGAsync/repo/
+Homepage=https://github.com/NaridaL/nz.mega.MEGAsync
+Comment=Unofficial MEGAsync testing builds for Steam Deck
+Description=Signed testing repository. Initially empty until the first application build is published.
+GPGKey=mDMEax8T/BYJKwYBBAHaRw8BAQdAUXpbtwZy96ANvR2x7zjiuP3XFug83BwP0ZOQS/KFSWK0I05hcmlkYUwgTUVHQXN5bmMgRmxhdHBhayByZXBvc2l0b3J5iJMEExYKADsWIQQIxTPVP2BwqcpV4tBK3vqx3IhvwQUCax8T/AIbAwULCQgHAgIiAgYVCgkICwIEFgIDAQIeBwIXgAAKCRBK3vqx3IhvwTg8AQDD8nd1baR1FPnE9ElMdEfwgnaJCojJWPMwacFQS7/RXgEAzxIvu2MunRiLz5B19DXKIkRt4H/jRVrhfwq3nS1uGA4=

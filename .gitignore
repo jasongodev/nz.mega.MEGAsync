@@ -1,3 +1,6 @@
 build
 .flatpak-builder
 binary-cache
+build-dir/
+docs/repo/.lock
+docs/repo/tmp/
