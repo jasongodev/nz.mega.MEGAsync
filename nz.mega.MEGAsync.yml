@@ -40,6 +40,8 @@ modules:
     build-options:
       cflags: -fno-lto
       cxxflags: -fno-lto
+    post-install:
+      - install -Dm644 License.txt /app/share/licenses/cryptopp/License.txt
     sources:
       - type: git
         url: https://github.com/weidai11/cryptopp.git
@@ -49,6 +51,8 @@ modules:
   - name: libsodium
     config-opts:
       - --disable-static
+    post-install:
+      - install -Dm644 LICENSE /app/share/licenses/libsodium/LICENSE
     sources:
       - type: git
         url: https://github.com/jedisct1/libsodium.git
@@ -58,8 +62,11 @@ modules:
   - name: libuv
     buildsystem: cmake-ninja
     config-opts:
+      - -DCMAKE_INSTALL_LIBDIR=lib
       - -DLIBUV_BUILD_TESTS=OFF
       - -DLIBUV_BUILD_BENCH=OFF
+    post-install:
+      - install -Dm644 LICENSE /app/share/licenses/libuv/LICENSE
     sources:
       - type: git
         url: https://github.com/libuv/libuv.git
@@ -71,7 +78,10 @@ modules:
     subdir: Project/CMake
     builddir: true
     config-opts:
+      - -DCMAKE_POLICY_VERSION_MINIMUM=3.5
       - -DBUILD_SHARED_LIBS=ON
+    post-install:
+      - install -Dm644 "${FLATPAK_BUILDER_BUILDDIR}/License.txt" /app/share/licenses/libzen/License.txt
     sources:
       - type: git
         url: https://github.com/MediaArea/ZenLib.git
@@ -87,6 +97,9 @@ modules:
       - -DBUILD_ZENLIB=OFF
       - -DBUILD_ZLIB=OFF
       - -DCMAKE_CXX_STANDARD=17
+    post-install:
+      - install -Dm644 "${FLATPAK_BUILDER_BUILDDIR}/LICENSE" /app/share/licenses/libmediainfo/LICENSE
+      - for notice in aes-gladman/aes.h sha1-gladman/sha1.h sha2-gladman/sha2.h hmac-gladman/hmac.h md5/md5.c tfsxml/tfsxml.h fmt/format.h base64/base64.h tinyxml2/tinyxml2.h; do install -Dm644 "${FLATPAK_BUILDER_BUILDDIR}/Source/ThirdParty/$notice" "/app/share/licenses/libmediainfo/$notice"; done
     sources:
       - type: git
         url: https://github.com/MediaArea/MediaInfoLib.git
@@ -96,9 +109,12 @@ modules:
   - name: imath
     buildsystem: cmake-ninja
     config-opts:
+      - -DCMAKE_POLICY_VERSION_MINIMUM=3.5
       - -DBUILD_TESTING=OFF
       - -DIMATH_INSTALL_PKG_CONFIG=ON
       - -DCMAKE_INSTALL_LIBDIR=lib
+    post-install:
+      - install -Dm644 LICENSE.md /app/share/licenses/imath/LICENSE.md
     sources:
       - type: git
         url: https://github.com/AcademySoftwareFoundation/Imath.git
@@ -108,11 +124,14 @@ modules:
   - name: openexr
     buildsystem: cmake-ninja
     config-opts:
+      - -DCMAKE_POLICY_VERSION_MINIMUM=3.5
       - -DBUILD_TESTING=OFF
       - -DOPENEXR_BUILD_TOOLS=OFF
       - -DOPENEXR_INSTALL_EXAMPLES=OFF
       - -DOPENEXR_FORCE_INTERNAL_DEFLATE=OFF
       - -DCMAKE_INSTALL_LIBDIR=lib
+    post-install:
+      - install -Dm644 LICENSE.md /app/share/licenses/openexr/LICENSE.md
     sources:
       - type: git
         url: https://github.com/AcademySoftwareFoundation/openexr.git
@@ -122,10 +141,13 @@ modules:
   - name: openjpeg
     buildsystem: cmake-ninja
     config-opts:
+      - -DCMAKE_POLICY_VERSION_MINIMUM=3.5
       - -DBUILD_CODEC=OFF
       - -DBUILD_TESTING=OFF
       - -DBUILD_STATIC_LIBS=OFF
       - -DCMAKE_INSTALL_LIBDIR=lib
+    post-install:
+      - install -Dm644 LICENSE /app/share/licenses/openjpeg/LICENSE
     sources:
       - type: git
         url: https://github.com/uclouvain/openjpeg.git
@@ -136,6 +158,10 @@ modules:
     config-opts:
       - --disable-examples
       - --disable-static
+    post-install:
+      - install -Dm644 COPYRIGHT /app/share/licenses/libraw/COPYRIGHT
+      - install -Dm644 LICENSE.CDDL /app/share/licenses/libraw/LICENSE.CDDL
+      - install -Dm644 LICENSE.LGPL /app/share/licenses/libraw/LICENSE.LGPL
     sources:
       - type: archive
         url: https://www.libraw.org/data/LibRaw-0.21.2.tar.gz
@@ -148,6 +174,7 @@ modules:
       - cmake -S jxr -B build -G Ninja -DCMAKE_INSTALL_PREFIX=/app -DCMAKE_BUILD_TYPE=Release -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DBUILD_SHARED_LIBS=ON
       - cmake --build build -j ${FLATPAK_BUILDER_N_JOBS}
       - cmake --install build
+      - install -Dm644 jxr/LICENSE /app/share/licenses/jxrlib/LICENSE
     sources:
       - type: git
         url: https://github.com/4creators/jxrlib.git
@@ -170,6 +197,7 @@ modules:
       - cmake -S freeimage -B build -G Ninja -DCMAKE_INSTALL_PREFIX=/app -DCMAKE_INSTALL_LIBDIR=lib -DCMAKE_BUILD_TYPE=Release -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DCMAKE_MODULE_PATH="${PWD}/sdk/cmake/vcpkg_overlay_ports/jxrlib;${PWD}/cmake" -DWebP_DIR="${PWD}/cmake"
       - cmake --build build -j ${FLATPAK_BUILDER_N_JOBS}
       - cmake --install build
+      - install -Dm644 freeimage/license-fi.txt /app/share/licenses/freeimage/license-fi.txt
     sources:
       - type: archive
         url: https://downloads.sourceforge.net/freeimage/FreeImage3180.zip
@@ -198,6 +226,11 @@ modules:
       - -DENABLE_SDKLIB_TESTS=OFF
       - -DENABLE_DESKTOP_APP_TESTS=OFF
     post-install:
+      - install -Dm644 ../LICENCE.md /app/share/licenses/MEGAsync/LICENCE.md
+      - install -Dm644 ../CREDITS.md /app/share/licenses/MEGAsync/CREDITS.md
+      - install -Dm644 ../src/MEGASync/mega/LICENSE /app/share/licenses/mega-sdk/LICENSE
+      - install -Dm644 ../src/MEGASync/mega/CREDITS.md /app/share/licenses/mega-sdk/CREDITS.md
+      - cd ../src/MEGASync/mega && find third_party -type f \( -iname '*license*' -o -iname '*copying*' \) -exec install -Dm644 '{}' '/app/share/licenses/mega-sdk/{}' \;
       - install -Dm644 ../nz.mega.MEGAsync.metainfo.xml -t /app/share/metainfo/
       - install -Dm644 ../src/MEGASync/platform/linux/data/megasync.desktop -t /app/share/applications/
       - cp -r ../src/MEGASync/platform/linux/data/icons/hicolor /app/share/icons/

@@ -1,0 +1,96 @@
+# Steam Deck Desktop Mode: first MEGAsync test
+
+This is an unofficial, unsigned experimental build for x86_64.
+Use only a disposable local folder and a disposable folder in your MEGA account.
+No Steam Deck hardware tests are implied by a successful CI build.
+
+MEGAsync is by Mega Limited. Before using this build, read and agree to the
+[MEGA Limited Code Licence](https://github.com/meganz/MEGAsync/blob/0e5d9185aa6e4e916fb931e5874db10c31e77030/LICENCE.md)
+and the linked MEGA terms. This packaging is for non-commercial testing and
+does not represent MEGA or claim endorsement.
+
+## Install
+
+Switch to Desktop Mode. Download and extract the `MEGAsync-x86_64-test`
+artifact from a successful
+[build run](https://github.com/NaridaL/nz.mega.MEGAsync/actions/workflows/build-test-bundle.yml).
+Do not install a partial artifact or assume that a workflow which is still
+running has produced a usable build.
+
+The application ID is the same as older MEGAsync Flatpaks. Before replacing an
+existing installation, quit it, back up `~/.var/app/nz.mega.MEGAsync` and its
+configuration, and check its configured syncs. Do not let old syncs resume
+against valuable data. A system-wide installation can also collide with a
+user installation; inspect both before proceeding:
+
+```sh
+flatpak list --app --columns=application,branch,installation
+flatpak override --user --show nz.mega.MEGAsync
+flatpak override --system --show nz.mega.MEGAsync
+```
+
+Older overrides may grant broader access than this bundle's manifest. Use a
+clean test account/configuration or remove those overrides knowingly before
+testing. This guide deliberately does not reset existing configuration or
+permissions automatically.
+
+In Konsole, change to the extracted artifact directory and run:
+
+```sh
+sha256sum -c MEGAsync-x86_64-test.flatpak.sha256
+flatpak remote-add --user --if-not-exists flathub \
+  https://dl.flathub.org/repo/flathub.flatpakrepo
+flatpak install --user ./MEGAsync-x86_64-test.flatpak
+flatpak info --user nz.mega.MEGAsync//test
+mkdir -p "$HOME/MEGA-Test"
+flatpak run --branch=test nz.mega.MEGAsync
+```
+
+The checksum detects corruption, not an independently authenticated publisher.
+The bundle is unsigned; the existing signed Pages remote is a different
+distribution route. Do not turn off verification for that remote.
+
+## Test in this order
+
+1. Confirm the login window renders, sign in, and verify any two-factor prompt.
+   Choose a custom/selective sync using **only `~/MEGA-Test`** and a new empty
+   cloud folder. Do not accept a wizard default that syncs your entire drive.
+   If a folder picker proposes an unavailable directory, navigate to
+   `/home/deck/MEGA-Test` (or your actual home directory).
+2. Create a small text file locally and confirm its contents appear on MEGA's
+   website. Create another file on the website and confirm it downloads into
+   `~/MEGA-Test`. Rename and delete disposable files in both directions.
+3. Check that the tray icon opens the app and that the app can be quit cleanly.
+   Restart it with the same Flatpak command and confirm the test sync resumes.
+4. With only disposable files involved, go offline, modify a test file, restore
+   connectivity, and confirm convergence without unexpected conflict/deletion.
+5. Suspend/resume the Deck and confirm the app reconnects and sync resumes.
+   Leave Gaming Mode, SD-card folders and autostart for later work.
+
+Image/video thumbnails and media metadata are built in. PDF thumbnail generation,
+crash uploading, host file-manager integration, upstream self-updating and host
+autostart are omitted. Omitted thumbnail generation does not prevent file sync.
+
+If anything behaves unexpectedly, quit before changing permissions or selecting
+additional folders. Record the bundle checksum, source revision shown by its
+build run, SteamOS version, Desktop Mode display session, and the failing step.
+For startup diagnostics, use:
+
+```sh
+flatpak run --branch=test nz.mega.MEGAsync 2>&1 | tee megasync-test-startup.log
+```
+
+Review logs for account identifiers, filenames, local paths and tokens before
+sharing. Never share passwords, session databases or authentication material.
+
+## Remove the experimental application
+
+Quit MEGAsync, then:
+
+```sh
+flatpak uninstall --user nz.mega.MEGAsync//test
+```
+
+Without `--delete-data`, Flatpak retains the application's private data.
+Uninstalling does not remove `~/MEGA-Test` or cloud files. Do not delete the
+test folder while an active bidirectional sync still exists.

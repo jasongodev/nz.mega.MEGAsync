@@ -4,6 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches:
+      - master
       - naridal-animated-garbanzo
     paths-ignore:
       - 'docs/**'
@@ -17,12 +18,19 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 180
     steps:
-      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
       - name: Install build tools
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y flatpak flatpak-builder
           flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+      - name: Restore dependency build cache
+        uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25
+        with:
+          path: .flatpak-builder
+          key: flatpak-x86_64-${{ hashFiles('nz.mega.MEGAsync.yml', 'packaging/**', 'scripts/prepare-sdk-codec.py', 'patches/flatpak-layout.patch') }}
+          restore-keys: |
+            flatpak-x86_64-
       - name: Build offline and export x86_64 test bundle
         run: |
           set -o pipefail
@@ -37,7 +45,7 @@ jobs:
       - name: Check packaged executable and resources
         run: bash scripts/check-flatpak-build.sh build-dir
       - name: Upload bundle
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with:
           name: MEGAsync-x86_64-test
           path: |
@@ -48,7 +56,15 @@ jobs:
           retention-days: 30
       - name: Upload build log
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with:
           name: build-log
-          path: build.log
+          path: |
+            build.log
+            smoke-test.log
+      - name: Save dependency build cache
+        if: always()
+        uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25
+        with:
+          path: .flatpak-builder
+          key: flatpak-x86_64-${{ hashFiles('nz.mega.MEGAsync.yml', 'packaging/**', 'scripts/prepare-sdk-codec.py', 'patches/flatpak-layout.patch') }}

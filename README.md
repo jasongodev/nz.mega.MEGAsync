@@ -1,53 +1,102 @@
 # MEGAsync Flatpak testing
 
-Unofficial MEGAsync Flatpak packaging and a signed testing repository for Steam Deck.
-The repository is initially empty: adding it does not install MEGAsync. The existing
-manifest is historical and still needs updating for MEGAsync 7 and Qt 6.
+Unofficial, non-commercial MEGAsync packaging for **Steam Deck Desktop Mode**.
+This is not an official MEGA distribution or a Flathub submission.
 
-## Enable hosting
+The manifest pins **MEGAsync 7.0.0.3**, its MEGA SDK submodule and all additional
+dependency sources. It uses the **KDE 6.10 / Qt 6** runtime, application ID
+`nz.mega.MEGAsync`, and Flatpak branch `test`.
 
-In [Settings > Pages](https://github.com/NaridaL/nz.mega.MEGAsync/settings/pages),
-choose **Deploy from a branch**, branch **master**, folder **/docs**, and save.
-Wait for the Pages deployment to finish.
+## Get a test bundle
 
-## Add the repository on Steam Deck
+Open [Build test bundle runs](https://github.com/NaridaL/nz.mega.MEGAsync/actions/workflows/build-test-bundle.yml),
+select a **successful** run for the desired revision, and download the
+`MEGAsync-x86_64-test` artifact. GitHub requires signing in to download Actions
+artifacts, and they expire after 30 days. A manifest update or a running workflow
+does **not** mean a usable build exists.
 
-In Desktop Mode, download and open:
+The ZIP contains `MEGAsync-x86_64-test.flatpak` and its SHA-256 checksum.
+These are **unsigned, experimental bundles**, separate from the signed Pages
+repository. Do not disable signature verification on the signed remote.
+
+Read [the Desktop Mode test instructions](docs/TESTING.md) before installation.
+MEGAsync is subject to the
+[MEGA Limited Code Licence](https://github.com/meganz/MEGAsync/blob/0e5d9185aa6e4e916fb931e5874db10c31e77030/LICENCE.md)
+and [MEGA's terms](https://mega.io/terms). This package attributes MEGAsync to
+Mega Limited; it does not claim endorsement or additional trademark rights.
+Upstream and bundled-library notices are installed under `/app/share/licenses`.
+
+## Build on Linux
+
+Install Flatpak, flatpak-builder, Git and the usual build-machine prerequisites.
+Use a Linux host with working unprivileged user namespaces / Bubblewrap and
+network access to Flathub and the declared source hosts.
+
+```sh
+flatpak remote-add --user --if-not-exists flathub \
+  https://dl.flathub.org/repo/flathub.flatpakrepo
+flatpak-builder --user --arch=x86_64 --force-clean \
+  --install-deps-from=flathub --default-branch=test \
+  --disable-rofiles-fuse --jobs=2 \
+  --repo=test-repo build-dir nz.mega.MEGAsync.yml
+bash scripts/check-flatpak-build.sh build-dir
+flatpak build-bundle --arch=x86_64 \
+  --runtime-repo=https://dl.flathub.org/repo/flathub.flatpakrepo \
+  test-repo MEGAsync-x86_64-test.flatpak nz.mega.MEGAsync test
+sha256sum MEGAsync-x86_64-test.flatpak > MEGAsync-x86_64-test.flatpak.sha256
+```
+
+Sources and runtimes are fetched before their build sandboxes run. Dependencies
+are ordinary Flatpak modules; there is no vcpkg bootstrap, configure-time download,
+or build-time network permission. The codec helper applies the **pinned SDK's
+own** FreeImage and JPEG XR patches, including its security fixes. SDK libraries
+(Qt, FFmpeg, OpenSSL, curl, ICU, SQLite and common image codecs) come from the KDE
+SDK/runtime; additional libraries are declared in the manifest.
+
+The workflow builds on an x86_64 Ubuntu runner, checks the installed executable,
+graphics worker, desktop entry, icons, RCC resources and shared libraries, and
+attempts an offscreen startup. These are build/smoke checks, **not Steam Deck
+hardware, authentication or sync tests**.
+
+## Deliberate first-build limits
+
+Only `~/MEGA-Test` is exposed for sync, not the home directory, Documents,
+Downloads, desktop, SD card or host autostart directory. The private Flatpak
+configuration directory remains writable as usual. Network, GPU, audio, the
+display connection, notifications and the KDE tray watcher are enabled.
+
+Image and video thumbnail generation and MediaInfo metadata remain enabled.
+PDF thumbnail generation is disabled to avoid the large, separately maintained
+PDFium/Chromium build. PDFs and all other ordinary file types can still sync.
+Crash uploading/Breakpad, host file-manager extensions, the upstream updater,
+and host autostart integration are not included. Do not enable autostart in the
+application for this test. Gaming Mode, SD-card access and polished background
+startup are out of scope.
+
+The old vcpkg overlays and historical patches remain in the repository for
+reference but are not used by the new manifest.
+
+## Signed testing repository
+
+The existing Pages repository is hosted at:
 
 https://naridal.github.io/nz.mega.MEGAsync/megasync.flatpakrepo
 
-Discover should offer to add the repository. Alternatively, in Konsole:
+It was initialized empty. An Actions bundle does not publish an application
+there. The established signing identity and OSTree history must be preserved.
+The private key is not in this Git repository; do not generate a replacement.
+An Actions secret named `FLATPAK_GPG_PRIVATE_KEY` may hold the **original**
+ASCII-armored private key for future trusted publishing automation. The bundle
+workflow neither reads that secret nor publishes signed updates.
 
-```sh
-flatpak remote-add --user --if-not-exists naridal-megasync \
-  https://naridal.github.io/nz.mega.MEGAsync/megasync.flatpakrepo
-```
-
-The remote will have no applications until the first build is published.
-Once a build exists:
-
-```sh
-flatpak install --user naridal-megasync nz.mega.MEGAsync
-flatpak update --user
-```
-
-Discover can also install and update the application once it is published.
-This remote uses the historical `nz.mega.MEGAsync` ID; it does not migrate any
-previous installation automatically. Do not mix old and new builds without
-backing up configuration and using disposable sync data first.
-
-## Publish a build
-
-Use a Linux build environment with Flatpak, flatpak-builder, OSTree and GnuPG.
-Import the original repository signing key into a private GnuPG home, then:
+To publish a separately built and verified application with the original key:
 
 ```sh
 export GNUPGHOME=/path/to/private/gnupg-home
 export FLATPAK_GPG_KEY="$(cat docs/signing-key.fingerprint)"
-
 bash scripts/update-flatpak-repository.sh
 
-flatpak-builder --user --arch=x86_64 \
+flatpak-builder --user --arch=x86_64 --force-clean \
   --install-deps-from=flathub --default-branch=test \
   --gpg-sign="$FLATPAK_GPG_KEY" --gpg-homedir="$GNUPGHOME" \
   --repo=docs/repo build-dir nz.mega.MEGAsync.yml
@@ -58,32 +107,13 @@ git commit -m "Publish MEGAsync testing build"
 git push
 ```
 
-These are publishing instructions, not a claim that the old manifest builds.
-Configure Flathub as a build-machine remote before using `--install-deps-from`.
-Subsequent builds should use the same application ID, `test` branch and signing
-key. Keep `docs/repo` intact so existing references and repository history survive.
-
-The update script signs the repository summary and refreshes the public key and
-installation file. It refuses to replace an established signing identity.
-Commit all generated repository objects and metadata together. Pages bypasses
-Jekyll using `docs/.nojekyll`.
-
-## Signing key and future CI
-
-The private signing key is not in this Git repository. Keep an offline backup;
-losing it prevents signing updates trusted by existing installations.
-The public fingerprint is in `docs/signing-key.fingerprint`.
-
-For future publishing automation, create a GitHub Actions repository secret named
-`FLATPAK_GPG_PRIVATE_KEY`, containing the ASCII-armored private key. Import it only
-in a trusted publishing job, never in pull-request jobs. No automated publishing
-workflow is installed yet.
-
-## Build locally
-
-The historical manifest can be investigated with:
+Keep `docs/repo` intact and commit all generated objects and metadata together.
+The update script refuses to replace an established signing identity.
+After a signed build is actually published, installation is:
 
 ```sh
-flatpak-builder --user --install --install-deps-from=flathub \
-  --keep-build-dirs --ccache build-dir nz.mega.MEGAsync.yml
+flatpak remote-add --user --if-not-exists naridal-megasync \
+  https://naridal.github.io/nz.mega.MEGAsync/megasync.flatpakrepo
+flatpak install --user naridal-megasync nz.mega.MEGAsync//test
+flatpak update --user
 ```

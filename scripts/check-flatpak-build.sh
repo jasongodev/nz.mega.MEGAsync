@@ -10,7 +10,8 @@ for resource in common qml light dark; do
     test -s "$build_dir/files/share/megasync/resources/Resources_${resource}.rcc"
 done
 
-dependencies="$(flatpak-builder --run "$build_dir" nz.mega.MEGAsync.yml ldd /app/bin/megasync)"
+dependencies="$(flatpak-builder --run "$build_dir" nz.mega.MEGAsync.yml \
+    ldd /app/bin/megasync /app/bin/mega-desktop-app-gfxworker)"
 printf '%s\n' "$dependencies"
 if grep -q 'not found' <<< "$dependencies"; then
     echo "Missing runtime dependencies" >&2
@@ -23,7 +24,7 @@ flatpak-builder --run "$build_dir" nz.mega.MEGAsync.yml \
 status=$?
 set -e
 cat smoke-test.log
-if [[ "$status" -ne 0 && "$status" -ne 124 ]]; then
+if [[ "$status" -ne 124 ]]; then
     echo "Headless startup failed with exit status $status" >&2
     exit "$status"
 fi
