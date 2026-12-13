@@ -1,415 +1,213 @@
 id: nz.mega.MEGAsync
+branch: test
 sdk: org.kde.Sdk
 runtime: org.kde.Platform
-runtime-version: 5.15-23.08
-finish-args:
-  - --device=dri
-  - --filesystem=~/.config/autostart:create
-  - --filesystem=~/MEGA:create
-  - --filesystem=~/MEGAsync Downloads:create
-  - --filesystem=~/MEGAsync:create
-  - --filesystem=xdg-desktop
-  - --filesystem=xdg-documents
-  - --filesystem=xdg-download
-  - --filesystem=xdg-music
-  - --filesystem=xdg-pictures
-  - --filesystem=xdg-public-share
-  - --filesystem=xdg-videos
-  - --filesystem=xdg-templates
-  - --share=ipc
-  - --share=network
-  - --socket=pulseaudio
-  - --socket=wayland
-  - --socket=x11
-  - --talk-name=org.freedesktop.Notifications
-  - --talk-name=org.kde.StatusNotifierWatcher
+runtime-version: '6.10'
 command: megasync
 rename-desktop-file: megasync.desktop
 rename-icon: mega
 copy-icon: true
+finish-args:
+  - --device=dri
+  - --filesystem=~/MEGA-Test:create
+  - --share=ipc
+  - --share=network
+  - --socket=pulseaudio
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --talk-name=org.freedesktop.Notifications
+  - --talk-name=org.kde.StatusNotifierWatcher
 build-options:
   no-debuginfo: true
 cleanup:
-  - "*.a"
-  - "*.la"
+  - '*.a'
+  - '*.la'
   - /include
+  - /lib/cmake
+  - /lib/pkgconfig
   - /share/doc
   - /share/man
-cleanup-commands:
-  - find /app/lib/* ! -name '*libXmu*' -delete
-  - ln -s /usr/lib/x86_64-linux-gnu/liblcms2.so.2 /app/lib/liblcms2.so
+  - /share/freeimage
 modules:
-  - name: xrdb
+  - name: cryptopp
+    no-autogen: true
+    make-args:
+      - shared
+    install-rule: install-lib
+    make-install-args:
+      - PREFIX=/app
+      - LIBDIR=/app/lib
+    build-options:
+      cflags: -fno-lto
+      cxxflags: -fno-lto
     sources:
-      - type: git
-        url: https://gitlab.freedesktop.org/xorg/app/xrdb.git
-        tag: xrdb-1.2.2
-        commit: ff688ceacaddb8e2f345caadfe33e408d97782a0
-    modules:
-      - name: libXmu
-        sources:
-          - type: git
-            url: https://gitlab.freedesktop.org/xorg/lib/libxmu.git
-            tag: libXmu-1.2.1
-            commit: 792f80402ee06ce69bca3a8f2a84295999c3a170
-  - name: MEGAsync
-    buildsystem: cmake-ninja
-    builddir: true
-    subdir: desktop
-    config-opts:
-      - -DCMAKE_BUILD_TYPE=Release
-      - -DVCPKG_ROOT='../../vcpkg'
-      - -DVCPKG_OVERLAY_PORTS='../../overlays'
-    post-install:
-      - install -Dm644 ../../nz.mega.MEGAsync.metainfo.xml -t /app/share/metainfo/
-      - install -Dm644 -T /app/share/applications/megasync.desktop /app/share/autostart/nz.mega.MEGAsync.desktop
-      - desktop-file-edit --remove-key=TryExec --set-key=Exec --set-value="/usr/bin/flatpak run --arch=x86_64 --command=megasync nz.mega.MEGAsync" /app/share/autostart/nz.mega.MEGAsync.desktop
-
-    sources:
-      - type: file
-        path: nz.mega.MEGAsync.metainfo.xml
-
-      - type: git
-        url: https://github.com/meganz/MEGAsync.git
-        tag: v5.4.1.0_Linux
-        commit: 243d77ebb7239d7ff5cd8b7aea6c0158d1c6c813
-        dest: desktop
-        x-checker-data:
-          type: json
-          url: https://api.github.com/repos/meganz/MEGAsync/releases
-          tag-query: map(select(.tag_name | endswith("_Linux"))) | first | .tag_name
-          version-query: $tag | sub("^v"; "") | sub("_Linux$"; "")
-          timestamp-query: map(select(.tag_name==$tag)) | first | .published_at
-          is-main-source: true
-      - type: patch
-        dest: desktop
-        paths:
-          - patches/remove-version-constraints.patch
-          - patches/remove-obsolete-ffmpeg-macros.patch
-          - patches/set-DontUseNativeDialog-true.patch
-
-
-      #
-      # BUILD TOOLS
-      #
-
-      # Download vcpkg which contains the cmake files and portfiles of dependencies
-      - type: git
-        url: https://github.com/microsoft/vcpkg.git
-        commit: 7476f0d4e77d3333fbb249657df8251c28c4faae
-        dest: vcpkg
-
-      # Download vcpkg-tool which will be used by vcpkg-cmake
-      - type: file
-        url: https://github.com/microsoft/vcpkg-tool/releases/download/2023-09-15/vcpkg-glibc
-        sha512: 08d27596961819573a66163ca5373e8f20137856d78d58154cc9ad0ba4864a1d22698d25c08c5ebcb3601f2952a476b0f1d12bed25c42cdbe6dab520870fabf3
-        dest: vcpkg
-        dest-filename: vcpkg
-
-      # Use sd instead of sed for better regex multiline matching
-      - type: file
-        url: https://github.com/chmln/sd/releases/download/v1.0.0/sd-v1.0.0-x86_64-unknown-linux-gnu.tar.gz
-        sha512: ef6e9f9b10e72249fbf9d4ffae8cb982a62b718992e22b2b3eb169504abcc5241720b58eaf5774c634a2547e83696bdeedd5e4a15fc5fab1dee3636d7b59ea92
-
-      - type: shell
-        commands:
-          - tar --strip-components=1 --wildcards -xaf sd-*.tar.gz */sd
-
-      # Download pkgconf as required by MEGAsync for build
-      - type: git
-        url: https://github.com/pkgconf/pkgconf.git
-        tag: pkgconf-1.8.0
-        commit: cef30268e1a3f79efd607c26abcf556aa314c9c4
-        dest: vcpkg/downloads/pkgconf/pkgconf
-
-      # Download patchelf as required by vcpkg_find_acquire_program(PATCHELF) to fix rpath of static libraries
-      - type: file
-        url: https://github.com/NixOS/patchelf/releases/download/0.14.5/patchelf-0.14.5-x86_64.tar.gz
-        sha512: 5e983a25b3f3f3b8582d1de6c7de30812e8d6e58e96f711f33a2634d3fb1f2370531da179927aa401328319f92465e6f76274a6f994d1dc54c74b98e704d0d29
-
-      - type: shell
-        commands:
-          - tar --strip-components=2 -xaf patchelf-*.tar.gz ./bin/patchelf
-
-      # Download meson as required by vcpkg-tool-meson
-      - type: archive
-        url: https://github.com/mesonbuild/meson/archive/bb91cea0d66d8d036063dedec1f194d663399cdf.tar.gz
-        sha512: e5888eb35dd4ab5fc0a16143cfbb5a7849f6d705e211a80baf0a8b753e2cf877a4587860a79cad129ec5f3474c12a73558ffe66439b1633d80b8044eceaff2da
-        strip-components: 1
-        dest: vcpkg/downloads/meson
-
-
-      #
-      # OVERLAYS FOR STATIC LIBRARIES
-      #
-      - type: dir
-        path: overlays
-        dest: overlays
-
-      # Download the vcpkg commit 4e08971f3ddc13018ca858a692efe92d3b6b9fce
-      # which contains the overlay ports for openjpeg 2.5.2#1
-      - type: git
-        url: https://github.com/microsoft/vcpkg.git
-        commit: 4e08971f3ddc13018ca858a692efe92d3b6b9fce
-        dest: vcpkg-4e08971f3ddc13018ca858a692efe92d3b6b9fce
-
-      - type: shell
-        commands:
-          - cp -r vcpkg-4e08971f3ddc13018ca858a692efe92d3b6b9fce/ports/openjpeg overlays/
-
-
-      #
-      # OVERLAYS FOR VERSION CONSTRAINED DEPENDENCIES
-      #
-
-      # Download the vcpkg commit a42af01b72c28a8e1d7b48107b33e4f286a55ef6
-      # which contains the overlay ports for cryptopp 8.9.0
-      - type: git
-        url: https://github.com/microsoft/vcpkg.git
-        commit: a42af01b72c28a8e1d7b48107b33e4f286a55ef6
-        dest: vcpkg-a42af01b72c28a8e1d7b48107b33e4f286a55ef6
-      
-      - type: shell
-        commands:
-          - cp -r vcpkg-a42af01b72c28a8e1d7b48107b33e4f286a55ef6/ports/cryptopp overlays/
-
-      # Download the vcpkg commit 293f090a9be5a88a2a77838c6346d5ef9d3df81b
-      # which contains the overlay ports for libuv 1.44.2
-      - type: git
-        url: https://github.com/microsoft/vcpkg.git
-        commit: 293f090a9be5a88a2a77838c6346d5ef9d3df81b
-        dest: vcpkg-293f090a9be5a88a2a77838c6346d5ef9d3df81b
-
-      - type: shell
-        commands:
-          - cp -r vcpkg-293f090a9be5a88a2a77838c6346d5ef9d3df81b/ports/libuv overlays/
-
-
-      #
-      # DEPENDENCIES
-      #
-
-      - type: git
-        url: https://github.com/c-ares/c-ares.git
-        tag: cares-1_19_1
-        commit: 6360e96b5cf8e5980c887ce58ef727e53d77243a
-        dest: vcpkg/downloads/c-ares/c-ares
-
-      - type: git
-        url: https://chromium.googlesource.com/chromium/src/build.git
-        commit: 26f8da34750ac3bccf683ed5f70d86f21c54b22b
-        dest: vcpkg/downloads/ee44620f2b58999b0d272d58fa0b994d5935f688/build
-
-      - type: git
-        url: https://chromium.googlesource.com/chromium/src/third_party/abseil-cpp.git
-        commit: 62a4d6866aeeca02036c510b2f3f286084dd62af
-        dest: vcpkg/downloads/ee44620f2b58999b0d272d58fa0b994d5935f688/third_party/abseil-cpp
-
       - type: git
         url: https://github.com/weidai11/cryptopp.git
         tag: CRYPTOPP_8_9_0
         commit: 843d74c7c97f9e19a615b8ff3c0ca06599ca501b
-        dest: vcpkg/downloads/weidai11/cryptopp
 
-      - type: git
-        url: https://github.com/abdes/cryptopp-cmake.git
-        tag: CRYPTOPP_8_9_0
-        commit: f815f6284684be6ab03af4b6c273359331c61241
-        dest: vcpkg/downloads/abdes/cryptopp-cmake
-
-      - type: archive
-        url: https://nchc.dl.sourceforge.net/project/freeimage/Source%20Distribution/3.18.0/FreeImage3180.zip
-        sha512: 9d9cc7e2d57552c3115e277aeb036e0455204d389026b17a3f513da5be1fd595421655488bb1ec2f76faebed66049119ca55e26e2a6d37024b3fb7ef36ad4818
-        strip-components: 1
-        dest: vcpkg/downloads/freeimage/Source%20Distribution
-
-      - type: archive
-        url: https://nchc.dl.sourceforge.net/project/freetype/freetype2/2.12.1/freetype-2.12.1.tar.xz
-        sha512: 6482de1748dc2cc01e033d21a3b492dadb1f039d13d9179685fdcf985e24d7f587cbca4c27ed8a7fdb7d9ad59612642ac5f4db062443154753295363f45c052f
-        strip-components: 1
-        dest: vcpkg/downloads/freetype/freetype2
-
-      - type: git
-        url: https://github.com/AcademySoftwareFoundation/Imath.git
-        tag: v3.1.9
-        commit: d690a3fcff4e877ead5ae56c7e964595ade8a35e
-        dest: vcpkg/downloads/AcademySoftwareFoundation/Imath
-
-      - type: git
-        url: https://github.com/jasper-software/jasper.git
-        tag: version-4.0.0
-        commit: 402d096b39f4f618ad9e6ff2b4fc1b5eb260a2e4
-        dest: vcpkg/downloads/jasper-software/jasper
-
-      - type: git
-        url: https://github.com/4creators/jxrlib.git
-        tag: v2019.10.9
-        commit: f7521879862b9085318e814c6157490dd9dbbdb4
-        dest: vcpkg/downloads/4creators/jxrlib
-
-      - type: git
-        url: https://github.com/mm2/Little-CMS.git
-        tag: lcms2.14
-        commit: e88d9bcad79b7ebf6b97ebd634af31ed23c1b910
-        dest: vcpkg/downloads/mm2/Little-CMS
-
-      - type: git
-        url: https://github.com/ebiggers/libdeflate.git
-        tag: v1.19
-        commit: dd12ff2b36d603dbb7fa8838fe7e7176fcbd4f6f
-        dest: vcpkg/downloads/ebiggers/libdeflate
-
-      - type: git
-        url: https://github.com/LibRaw/LibRaw.git
-        tag: 0.21.1
-        commit: cccb97647fcee56801fa68231fa8a38aa8b52ef7
-        dest: vcpkg/downloads/LibRaw/LibRaw
-
-      - type: git
-        url: https://github.com/LibRaw/LibRaw-cmake.git
-        commit: 6e26c9e73677dc04f9eb236a97c6a4dc225ba7e8
-        dest: vcpkg/downloads/LibRaw/LibRaw-cmake
-
+  - name: libsodium
+    config-opts:
+      - --disable-static
+    sources:
       - type: git
         url: https://github.com/jedisct1/libsodium.git
-        tag: 1.0.18-RELEASE
-        commit: 940ef42797baa0278df6b7fd9e67c7590f87744b
-        dest: vcpkg/downloads/jedisct1/libsodium
+        tag: 1.0.20-RELEASE
+        commit: 9511c982fb1d046470a8b42aa36556cdb7da15de
 
+  - name: libuv
+    buildsystem: cmake-ninja
+    config-opts:
+      - -DLIBUV_BUILD_TESTS=OFF
+      - -DLIBUV_BUILD_BENCH=OFF
+    sources:
       - type: git
         url: https://github.com/libuv/libuv.git
-        tag: v1.44.2
-        commit: 0c1fa696aa502eb749c2c4735005f41ba00a27b8
-        dest: vcpkg/downloads/libuv/libuv
+        tag: v1.51.0
+        commit: 5152db2cbfeb5582e9c27c5ea1dba2cd9e10759b
 
-      - type: git
-        url: https://github.com/webmproject/libwebp.git
-        tag: v1.3.2
-        commit: ca332209cb5567c9b249c86788cb2dbf8847e760
-        dest: vcpkg/downloads/webmproject/libwebp
-
-      - type: git
-        url: https://github.com/MediaArea/MediaInfoLib.git
-        tag: v23.04
-        commit: dd3501560d777cd18d274254c6d3bd1c6d72b432
-        dest: vcpkg/downloads/MediaArea/MediaInfoLib
-
-      - type: git
-        url: https://github.com/AcademySoftwareFoundation/openexr.git
-        tag: v3.1.8
-        commit: 68d9e1e17620cef00e59b43fa42c97fbcf90e72b
-        dest: vcpkg/downloads/AcademySoftwareFoundation/openexr
-
-      - type: git
-        url: https://github.com/uclouvain/openjpeg.git
-        tag: v2.5.2
-        commit: 39e8c50a2f9bdcf36810ee3d41bcbf1cc78968ae
-        dest: vcpkg/downloads/uclouvain/openjpeg
-
-      - type: git
-        url: https://pdfium.googlesource.com/pdfium.git
-        commit: ee44620f2b58999b0d272d58fa0b994d5935f688
-        dest: vcpkg/downloads/ee44620f2b58999b0d272d58fa0b994d5935f688
-
-      - type: git
-        url: https://github.com/leethomason/tinyxml2.git
-        tag: 9.0.0
-        commit: 1dee28e51f9175a31955b9791c74c430fe13dc82
-        dest: vcpkg/downloads/leethomason/tinyxml2
-
+  - name: libzen
+    buildsystem: cmake-ninja
+    subdir: Project/CMake
+    builddir: true
+    config-opts:
+      - -DBUILD_SHARED_LIBS=ON
+    sources:
       - type: git
         url: https://github.com/MediaArea/ZenLib.git
         tag: v0.4.41
         commit: 894980d3ecbc843d6ac685493f8f2ed5c2b6864c
-        dest: vcpkg/downloads/MediaArea/ZenLib      
 
-      - type: shell
-        commands:
-          #
-          # PORTFILE WORKAROUNDS
-          #
-          
-          # GENERIC METHOD TO PREVENT VCPKG FROM DOWNLOADING RESOURCES
+  - name: libmediainfo
+    buildsystem: cmake-ninja
+    subdir: Project/CMake
+    builddir: true
+    config-opts:
+      - -DBUILD_SHARED_LIBS=ON
+      - -DBUILD_ZENLIB=OFF
+      - -DBUILD_ZLIB=OFF
+      - -DCMAKE_CXX_STANDARD=17
+    sources:
+      - type: git
+        url: https://github.com/MediaArea/MediaInfoLib.git
+        tag: v26.10
+        commit: 153ad67a62172534b401e9d9a5752dc759fff77b
 
-          # Find portfile.cmake in these three locations only
-          - find vcpkg/ports overlays desktop/src/MEGASync/mega/contrib/cmake/vcpkg_overlay_ports -name 'portfile.cmake' -type f -fprint0 PORTFILES
+  - name: imath
+    buildsystem: cmake-ninja
+    config-opts:
+      - -DBUILD_TESTING=OFF
+      - -DIMATH_INSTALL_PKG_CONFIG=ON
+      - -DCMAKE_INSTALL_LIBDIR=lib
+    sources:
+      - type: git
+        url: https://github.com/AcademySoftwareFoundation/Imath.git
+        tag: v3.1.12
+        commit: c0396a055a01bc537d32f435aee11a9b7ed6f0b5
 
-          # Match all instances of vcpkg_from_* that has patches and replace it with a local source path and apply the patches
-          - xargs -0 ./sd -f m 'vcpkg_from_.+?\(\s*?(?:GITLAB_URL\s+[^)]+)*OUT_SOURCE_PATH\s+(\S+?)\s[^)]+?(?:REPO|REF)\s+(\S+?)\s[^)]+?(PATCHES\s+[^)]+)\)' 'set($1 "downloads/$2")\nz_vcpkg_apply_patches(\nSOURCE_PATH "$${$1}"\n$3)' < PORTFILES
-          
-          # Match all instances of vcpkg_from_* only and replace it with a local source path
-          - xargs -0 ./sd -f m 'vcpkg_from_.+?\(\s*?(?:GITLAB_URL\s+[^)]+)*OUT_SOURCE_PATH\s+(\S+?)\s[^)]+?(?:REPO|REF)\s+(\S+?)\s[^)]+\)' 'set($1 "downloads/$2")' < PORTFILES
-          - xargs -0 ./sd -f m 'vcpkg_download_distfile\([^)]+\)' '' < PORTFILES
-          
-          # Copy the source path to its proper location where vcpkg will look for it
-          # Do this just before any configure methods executes because some portfiles does other transformations to the source path after downloading.
-          - xargs -0 ./sd -f m '(vcpkg_cmake_configure|vcpkg_configure_\w+)\(' 'file(COPY $${SOURCE_PATH}/ DESTINATION $${CURRENT_BUILDTREES_DIR}/$${TARGET_TRIPLET}-$${BUILD_TYPE})\nset(SOURCE_PATH "$${CURRENT_BUILDTREES_DIR}/$${TARGET_TRIPLET}-$${BUILD_TYPE}")\n$1(' < PORTFILES
+  - name: openexr
+    buildsystem: cmake-ninja
+    config-opts:
+      - -DBUILD_TESTING=OFF
+      - -DOPENEXR_BUILD_TOOLS=OFF
+      - -DOPENEXR_INSTALL_EXAMPLES=OFF
+      - -DOPENEXR_FORCE_INTERNAL_DEFLATE=OFF
+      - -DCMAKE_INSTALL_LIBDIR=lib
+    sources:
+      - type: git
+        url: https://github.com/AcademySoftwareFoundation/openexr.git
+        tag: v3.3.2
+        commit: 55d1a1404cec5b4b187009d9f7fe55a5622ac4e5
 
-          
-          # SPECIFIC METHOD FOR PDFIUM
-          
-          # Remove pdfium's custom function that download sources
-          - ./sd -f m 'pdfium_from_git\([^\)]+\)' '' desktop/src/MEGASync/mega/contrib/cmake/vcpkg_overlay_ports/pdfium/portfile.cmake
-          
-                
-          #
-          # PATCHELF WORKAROUND
-          #
-          
-          # Use local patchelf for all cmake files
-          - find . -name '*.cmake' -type f -fprint0 CMAKEFILES
-          # Prevent vcpkg from downloading patchelf online
-          # patchelf is already downloaded as part of the module sources
-          - xargs -0 ./sd -f m 'vcpkg_find_acquire_program\(PATCHELF\)' '' < CMAKEFILES
-          # Point all PATCHELF variable to local 'patchelf' binary
-          - xargs -0 ./sd -f m '\$\{PATCHELF\}' 'patchelf' < CMAKEFILES
-          
-          
-          #
-          # MESON WORKAROUND
-          #
-          
-          # Copy the extracted meson
-          - ./sd -f m 'vcpkg_execute_in_download_mode[\s\S]+z_vcpkg_apply_patches' 'file(COPY downloads/meson DESTINATION $${CURRENT_PACKAGES_DIR}/tools)\nz_vcpkg_apply_patches' vcpkg/ports/vcpkg-tool-meson/portfile.cmake
+  - name: openjpeg
+    buildsystem: cmake-ninja
+    config-opts:
+      - -DBUILD_CODEC=OFF
+      - -DBUILD_TESTING=OFF
+      - -DBUILD_STATIC_LIBS=OFF
+      - -DCMAKE_INSTALL_LIBDIR=lib
+    sources:
+      - type: git
+        url: https://github.com/uclouvain/openjpeg.git
+        tag: v2.5.3
+        commit: 210a8a5690d0da66f02d49420d7176a21ef409dc
 
+  - name: libraw
+    config-opts:
+      - --disable-examples
+      - --disable-static
+    sources:
+      - type: archive
+        url: https://www.libraw.org/data/LibRaw-0.21.2.tar.gz
+        sha256: fe7288013206854baf6e4417d0fb63ba4ed7227bf36fff021992671c2dd34b03
 
-          #
-          # FIXES FOR BUILD ISSUES
-          #
-          
-          # Remove unofficial-sodium::sodium_config_public because it makes the compiler look for some missing cmake files
-          - ./sd -f m 'unofficial-sodium::sodium_config_public' '' desktop/src/MEGASync/mega/contrib/cmake/modules/sdklib_libraries.cmake
-          
-          - ./sd -f m 'unofficial-sqlite3' 'SQLite3' desktop/src/MEGASync/mega/contrib/cmake/modules/sdklib_libraries.cmake
-          - ./sd -f m 'unofficial::sqlite3::sqlite3' '$${SQLite3_LIBRARY}' desktop/src/MEGASync/mega/contrib/cmake/modules/sdklib_libraries.cmake
-          - ./sd -f m 'Readline-unix' 'Readline' desktop/src/MEGASync/mega/contrib/cmake/modules/sdklib_libraries.cmake
-          - ./sd -f m 'Readline::Readline' '$${READLINE_LIBRARY}' desktop/src/MEGASync/mega/contrib/cmake/modules/sdklib_libraries.cmake
-          
-          
-          # Remove stdc++fs as it is not needed. The previous "lesserThan to greaterThan" patch does not work in vcpkg-based builds. This one solves it.
-          - ./sd -f m 'target_link_libraries\(SDKlib PRIVATE stdc\+\+fs\)' '' desktop/src/MEGASync/mega/contrib/cmake/modules/sdklib_target.cmake
-          
-          # Static library workarounds
-          - ./sd -f m 'ffmpeg' 'bzip2|curl|ffmpeg|icu|lcms|libjpeg-turbo|libpng|libwebp|ncurses|openjpeg|openssl|readline|sqlite3|tiff|zlib' desktop/src/MEGASync/mega/contrib/cmake/vcpkg_overlay_triplets/x64-linux-mega.cmake
-          - rm -rf desktop/src/MEGASync/mega/contrib/cmake/vcpkg_overlay_ports/ffmpeg
-          - ./sd -f m 'libpng' 'PNG' desktop/src/MEGASync/mega/contrib/cmake/vcpkg_overlay_ports/pdfium/CMakeLists.txt
-          
+  - name: jxrlib
+    buildsystem: simple
+    build-commands:
+      - python3 prepare-sdk-codec.py jxrlib jxr sdk
+      - cmake -S jxr -B build -G Ninja -DCMAKE_INSTALL_PREFIX=/app -DCMAKE_BUILD_TYPE=Release -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DBUILD_SHARED_LIBS=ON
+      - cmake --build build -j ${FLATPAK_BUILDER_N_JOBS}
+      - cmake --install build
+    sources:
+      - type: git
+        url: https://github.com/4creators/jxrlib.git
+        tag: v2019.10.9
+        commit: f7521879862b9085318e814c6157490dd9dbbdb4
+        dest: jxr
+      - &sdk-codec-source
+        type: git
+        url: https://github.com/meganz/sdk.git
+        commit: 8576e539c973fb718951ce7e0f36025b3f39833b
+        dest: sdk
+      - &codec-helper
+        type: file
+        path: scripts/prepare-sdk-codec.py
 
-          - ./sd -f m 'use_system_zlib = false' 'use_system_zlib = true' vcpkg/downloads/ee44620f2b58999b0d272d58fa0b994d5935f688/pdfium.gni
-          - ./sd -f m 'use_system_lcms2 = false' 'use_system_lcms2 = true' vcpkg/downloads/ee44620f2b58999b0d272d58fa0b994d5935f688/pdfium.gni
-          - ./sd -f m 'use_system_libopenjpeg2 = false' 'use_system_libopenjpeg2 = true' vcpkg/downloads/ee44620f2b58999b0d272d58fa0b994d5935f688/pdfium.gni
-          - ./sd -f m 'use_system_libpng = false' 'use_system_libpng = true' vcpkg/downloads/ee44620f2b58999b0d272d58fa0b994d5935f688/pdfium.gni
+  - name: freeimage
+    buildsystem: simple
+    build-commands:
+      - python3 prepare-sdk-codec.py freeimage freeimage sdk
+      - cmake -S freeimage -B build -G Ninja -DCMAKE_INSTALL_PREFIX=/app -DCMAKE_INSTALL_LIBDIR=lib -DCMAKE_BUILD_TYPE=Release -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DCMAKE_MODULE_PATH="${PWD}/sdk/cmake/vcpkg_overlay_ports/jxrlib;${PWD}/cmake" -DWebP_DIR="${PWD}/cmake"
+      - cmake --build build -j ${FLATPAK_BUILDER_N_JOBS}
+      - cmake --install build
+    sources:
+      - type: archive
+        url: https://downloads.sourceforge.net/freeimage/FreeImage3180.zip
+        sha512: 9d9cc7e2d57552c3115e277aeb036e0455204d389026b17a3f513da5be1fd595421655488bb1ec2f76faebed66049119ca55e26e2a6d37024b3fb7ef36ad4818
+        dest: freeimage
+      - *sdk-codec-source
+      - *codec-helper
+      - type: dir
+        path: packaging/cmake
+        dest: cmake
 
-          - ./sd -f m '    "brotli",' '' vcpkg/ports/freetype/vcpkg.json
-
-          # Very important. Sets these variables to defaults: CMAKE_INSTALL_LIBDIR (lib) and CMAKE_INSTALL_BINDIR (bin)
-          # This allows cmake --install do its job by installing the artifacts to prefix (/app)
-          - ./sd -f m 'set\(CMAKE_INSTALL_LIBDIR "opt/megasync/lib"\)' '' desktop/contrib/cmake/modules/desktopapp_configuration.cmake
-          - ./sd -f m 'set\(CMAKE_INSTALL_BINDIR "usr/bin"\)' '' desktop/contrib/cmake/modules/desktopapp_configuration.cmake
-
-          # Make sure vcpkg tool is executable
-          - chmod +x vcpkg/vcpkg
-
-          # Fix Autostart issue in Flatpak
-          - ./sd -f m '/usr/share/applications/megasync.desktop' '/app/share/autostart/megasync.desktop' desktop/src/MEGASync/platform/linux/PlatformImplementation.cpp
-          - ./sd -f m 'megasync.desktop' 'nz.mega.MEGAsync.desktop' desktop/src/MEGASync/platform/linux/PlatformImplementation.cpp
+  - name: MEGAsync
+    buildsystem: cmake-ninja
+    builddir: true
+    config-opts:
+      - -DCMAKE_BUILD_TYPE=Release
+      - -DCMAKE_POLICY_VERSION_MINIMUM=3.5
+      - -DCMAKE_INSTALL_LIBDIR=lib
+      - -DENABLE_DESKTOP_UPDATE_GEN=OFF
+      - -DENABLE_DESKTOP_UPDATER=OFF
+      - -DENABLE_LINUX_EXT=OFF
+      - -DUSE_BREAKPAD=OFF
+      - -DUSE_PDFIUM=OFF
+      - -DUSE_READLINE=OFF
+      - -DENABLE_SDKLIB_EXAMPLES=OFF
+      - -DENABLE_SDKLIB_TESTS=OFF
+      - -DENABLE_DESKTOP_APP_TESTS=OFF
+    post-install:
+      - install -Dm644 ../nz.mega.MEGAsync.metainfo.xml -t /app/share/metainfo/
+      - install -Dm644 ../src/MEGASync/platform/linux/data/megasync.desktop -t /app/share/applications/
+      - cp -r ../src/MEGASync/platform/linux/data/icons/hicolor /app/share/icons/
+      - desktop-file-edit --remove-key=TryExec /app/share/applications/megasync.desktop
+    sources:
+      - type: git
+        url: https://github.com/meganz/MEGAsync.git
+        tag: v7.0.0.3_Linux
+        commit: 0e5d9185aa6e4e916fb931e5874db10c31e77030
+      - type: patch
+        path: patches/flatpak-layout.patch
+      - type: file
+        path: nz.mega.MEGAsync.metainfo.xml

@@ -1,0 +1,54 @@
+name: Build test bundle
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - naridal-animated-garbanzo
+    paths-ignore:
+      - 'docs/**'
+      - '**.md'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+      - name: Install build tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y flatpak flatpak-builder
+          flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+      - name: Build offline and export x86_64 test bundle
+        run: |
+          set -o pipefail
+          flatpak-builder --user --arch=x86_64 --force-clean \
+            --install-deps-from=flathub --default-branch=test \
+            --disable-rofiles-fuse --jobs=2 \
+            --repo=test-repo build-dir nz.mega.MEGAsync.yml 2>&1 | tee build.log
+          flatpak build-bundle --arch=x86_64 \
+            --runtime-repo=https://dl.flathub.org/repo/flathub.flatpakrepo \
+            test-repo MEGAsync-x86_64-test.flatpak nz.mega.MEGAsync test
+          sha256sum MEGAsync-x86_64-test.flatpak > MEGAsync-x86_64-test.flatpak.sha256
+      - name: Check packaged executable and resources
+        run: bash scripts/check-flatpak-build.sh build-dir
+      - name: Upload bundle
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: MEGAsync-x86_64-test
+          path: |
+            MEGAsync-x86_64-test.flatpak
+            MEGAsync-x86_64-test.flatpak.sha256
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 30
+      - name: Upload build log
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: build-log
+          path: build.log

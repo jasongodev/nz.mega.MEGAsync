@@ -1,0 +1,36 @@
+diff --git a/cmake/modules/desktopapp_configuration.cmake b/cmake/modules/desktopapp_configuration.cmake
+--- a/cmake/modules/desktopapp_configuration.cmake
++++ b/cmake/modules/desktopapp_configuration.cmake
+@@ -32,2 +32,2 @@ if(UNIX AND NOT APPLE)
+-    set(CMAKE_INSTALL_LIBDIR "opt/megasync/lib") # override default "lib" from GNUInstallDirs
+-    set(CMAKE_INSTALL_BINDIR "usr/bin") # override default "bin" from GNUInstallDirs
++    set(CMAKE_INSTALL_LIBDIR "lib")
++    set(CMAKE_INSTALL_BINDIR "bin")
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -29,1 +29,1 @@ if(NOT PROJECT_NAME)
+-        list(APPEND CMAKE_MODULE_PATH third-party/mega/cmake/modules/packages)
++        list(APPEND CMAKE_MODULE_PATH ${CMAKE_CURRENT_LIST_DIR}/src/MEGASync/mega/cmake/modules/packages)
+diff --git a/src/MEGASync/CMakeLists.txt b/src/MEGASync/CMakeLists.txt
+--- a/src/MEGASync/CMakeLists.txt
++++ b/src/MEGASync/CMakeLists.txt
+@@ -210,5 +210,6 @@ if (UNIX AND NOT APPLE)
+     set(vcpkg_lib_folder "${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/$<$<CONFIG:Debug>:debug/>lib/")
+ 
++    if(VCPKG_ROOT)
+     install(DIRECTORY "${vcpkg_lib_folder}"
+         TYPE LIB # In CMAKE_INSTALL_LIBDIR directory
+         FILES_MATCHING
+@@ -217,4 +218,5 @@ if (UNIX AND NOT APPLE)
+         PATTERN "pkgconfig" EXCLUDE
+     )
++    endif()
+ 
+     if(DEPLOY_QT_LIBRARIES)
+diff --git a/src/MEGASync/platform/linux/PlatformImplementation.cpp b/src/MEGASync/platform/linux/PlatformImplementation.cpp
+--- a/src/MEGASync/platform/linux/PlatformImplementation.cpp
++++ b/src/MEGASync/platform/linux/PlatformImplementation.cpp
+@@ -40,1 +40,1 @@ PlatformImplementation::PlatformImplementation()
+-    custom_icon = QString::fromUtf8("/usr/share/icons/hicolor/256x256/apps/mega.png");
++    custom_icon = QString::fromUtf8("/app/share/icons/hicolor/256x256/apps/nz.mega.MEGAsync.png");

@@ -1,0 +1,12 @@
+find_package(PkgConfig REQUIRED)
+foreach(component IN ITEMS webp webpdemux libwebpmux)
+    if(component STREQUAL "libwebpmux")
+        set(package libwebpmux)
+    else()
+        set(package lib${component})
+    endif()
+    pkg_check_modules(${component} REQUIRED IMPORTED_TARGET ${package})
+    add_library(WebP::${component} ALIAS PkgConfig::${component})
+endforeach()
+# libwebp includes the decoder; a separate decoder-only library is unnecessary.
+add_library(WebP::webpdecoder ALIAS PkgConfig::webp)
