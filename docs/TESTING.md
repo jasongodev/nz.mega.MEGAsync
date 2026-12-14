@@ -17,11 +17,14 @@ does not represent MEGA or claim endorsement.
 
 ## Install
 
-The [verified replacement bundle, `7.0.0.3-test2`, is available here](https://github.com/NaridaL/nz.mega.MEGAsync/actions/runs/49190154390/artifacts/16708202343)
-(GitHub sign-in required, expires January 13, 2027). It is about 277 MiB to
-download and 1.3 GB installed, plus the KDE runtime if needed. Its
-[successful build run](https://github.com/NaridaL/nz.mega.MEGAsync/actions/runs/49190154390)
-identifies source revision `ab578177025cedd3b13cf5c551554c98dc055c07`.
+The [verified replacement bundle, `7.0.0.3-test3`, is available here](https://github.com/NaridaL/nz.mega.MEGAsync/actions/runs/49254777342/artifacts/16736008229)
+(GitHub sign-in required, expires January 13, 2027). It is about 34 MiB to
+download and 90 MiB installed, plus the KDE runtime if needed. Its
+[successful build run](https://github.com/NaridaL/nz.mega.MEGAsync/actions/runs/49254777342)
+identifies source revision `77e837d7d76370b067160574c77718a9620aea23`.
+Focused tests exercised the patched folder-icon handler and verified repair of
+the old override, normal-folder fallback, custom-icon preservation and
+byte-for-byte preservation of other metadata, including comments/line endings.
 The real portal bypass, direct host inode/write access and live nested
 host-change notifications passed for both grants on two sandbox launches.
 Authenticated MEGA sync and actual Deck/card behavior still need your test.
@@ -66,6 +69,11 @@ The bundle is unsigned; the existing signed Pages remote is a different
 distribution route. Do not turn off verification for that remote.
 
 ## Replace the previous disposable test sync
+
+**If your `test2` sync already uses a real host path and works, keep it.** The
+`test3` icon update repairs the known bad icon when that sync reactivates; it
+does not require changing permissions, recreating the sync or deleting data.
+The migration below applies only to older syncs still using document-portal paths.
 
 The update does not translate saved `/run/user/.../doc/...` or
 `/run/flatpak/doc/...` roots into host paths. Do not keep testing against a saved
@@ -119,7 +127,7 @@ build check.
 
 ## Dolphin folder icon
 
-The `test3` replacement is intended to restore the normal folder icon, not
+The `test3` replacement restores the normal folder icon, not
 install a branded MEGA folder icon or file-manager extension. Earlier test
 builds wrote an absolute `/app/.../nz.mega.MEGAsync.png` icon path that host
 Dolphin cannot open.

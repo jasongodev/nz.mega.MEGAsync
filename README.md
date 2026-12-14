@@ -9,13 +9,15 @@ dependency sources. It uses the **KDE 6.10 / Qt 6** runtime, application ID
 
 ## Get a test bundle
 
-The [replacement x86_64 test bundle, `7.0.0.3-test2`](https://github.com/NaridaL/nz.mega.MEGAsync/actions/runs/49190154390/artifacts/16708202343)
+The [replacement x86_64 test bundle, `7.0.0.3-test3`](https://github.com/NaridaL/nz.mega.MEGAsync/actions/runs/49254777342/artifacts/16736008229)
 is ready for a **disposable-folder Desktop Mode test**. Its
-[successful build run](https://github.com/NaridaL/nz.mega.MEGAsync/actions/runs/49190154390)
-passed startup, real portal-bypass and live host-notification checks. It was
-built from revision `ab578177025cedd3b13cf5c551554c98dc055c07`.
+[successful build run](https://github.com/NaridaL/nz.mega.MEGAsync/actions/runs/49254777342)
+passed focused folder-icon metadata tests, startup, real portal-bypass and live
+host-notification checks. It was built from revision
+`77e837d7d76370b067160574c77718a9620aea23`.
 It has not been tested on Steam Deck hardware or published to the signed Pages
-remote. **Read the broadened permissions and saved-sync migration guidance below.**
+remote. Permissions remain the same as `test2`; an icon-only update does not
+require recreating an already working direct-path sync.
 
 Open [Build test bundle runs](https://github.com/NaridaL/nz.mega.MEGAsync/actions/workflows/build-test-bundle.yml),
 select a **successful** run for the desired revision, and download the
@@ -24,7 +26,7 @@ artifacts, and they expire after 30 days. A manifest update or a running workflo
 does **not** mean a usable build exists.
 
 The ZIP contains `MEGAsync-x86_64-test.flatpak` and its SHA-256 checksum.
-The bundle is about 277 MiB to download and 1.3 GB installed, plus the KDE
+The stripped bundle is about 34 MiB to download and 90 MiB installed, plus the KDE
 runtime if it is not already present.
 These are **unsigned, experimental bundles**, separate from the signed Pages
 repository. Do not disable signature verification on the signed remote.
@@ -101,7 +103,7 @@ watcher remain enabled. Host autostart integration is not configured.
 
 ## Deliberate build limits
 
-For Dolphin, this package leaves the normal folder icon in place. The pending
+For Dolphin, this package leaves the normal folder icon in place. The
 `test3` replacement also removes the exact broken `/app/.../nz.mega.MEGAsync.png`
 override written by earlier test builds when an existing sync loads or is
 removed. Other custom icons, descriptions and Dolphin view settings are left
