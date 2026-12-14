@@ -117,6 +117,21 @@ old mount path. If its mount path changes, stop and reselect/recreate only the
 disposable test sync. Physical card removal/reinsertion is not an automated
 build check.
 
+## Dolphin folder icon
+
+The `test3` replacement is intended to restore the normal folder icon, not
+install a branded MEGA folder icon or file-manager extension. Earlier test
+builds wrote an absolute `/app/.../nz.mega.MEGAsync.png` icon path that host
+Dolphin cannot open.
+
+After installing the icon-fix build, start MEGAsync with the existing
+disposable sync and refresh/reopen its parent folder in Dolphin. The empty-page
+icon should become a normal folder. **Do not recreate a working sync or delete
+its contents for this icon repair.** Only the exact broken Icon override is
+removed; unrelated folder metadata and custom icons are retained. Also create
+a new disposable sync folder and confirm it keeps the normal folder icon.
+Check live bidirectional file syncing still works without restarting the app.
+
 Image/video thumbnails and media metadata are built in. PDF thumbnail generation,
 crash uploading, host file-manager integration, upstream self-updating and host
 autostart are omitted. Omitted thumbnail generation does not prevent file sync.

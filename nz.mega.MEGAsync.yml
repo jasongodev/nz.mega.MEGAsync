@@ -248,6 +248,9 @@ modules:
       - -DENABLE_SDKLIB_TESTS=OFF
       - -DENABLE_DESKTOP_APP_TESTS=OFF
     post-install:
+      - cmake -S ../folder-icon-tests -B ../folder-icon-tests-build -DMEGASYNC_SOURCE_DIR="$PWD/.."
+      - cmake --build ../folder-icon-tests-build --parallel 2
+      - ctest --test-dir ../folder-icon-tests-build --output-on-failure -V
       - install -Dm644 ../LICENCE.md /app/share/licenses/MEGAsync/LICENCE.md
       - install -Dm644 ../CREDITS.md /app/share/licenses/MEGAsync/CREDITS.md
       - install -Dm644 ../src/MEGASync/mega/LICENSE /app/share/licenses/mega-sdk/LICENSE
@@ -264,5 +267,10 @@ modules:
         commit: 0e5d9185aa6e4e916fb931e5874db10c31e77030
       - type: patch
         path: patches/flatpak-layout.patch
+      - type: patch
+        path: patches/flatpak-folder-icon.patch
+      - type: dir
+        path: packaging/tests/folder-icon
+        dest: folder-icon-tests
       - type: file
         path: nz.mega.MEGAsync.metainfo.xml

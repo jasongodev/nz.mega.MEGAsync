@@ -99,6 +99,12 @@ watcher remain enabled. Host autostart integration is not configured.
 
 ## Deliberate build limits
 
+For Dolphin, this package leaves the normal folder icon in place. The pending
+`test3` replacement also removes the exact broken `/app/.../nz.mega.MEGAsync.png`
+override written by earlier test builds when an existing sync loads or is
+removed. Other custom icons, descriptions and Dolphin view settings are left
+alone. No host file-manager extension or branded folder icon is installed.
+
 Image and video thumbnail generation and MediaInfo metadata remain enabled.
 PDF thumbnail generation is disabled to avoid the large, separately maintained
 PDFium/Chromium build. PDFs and all other ordinary file types can still sync.

@@ -1,0 +1,57 @@
+diff --git a/src/MEGASync/platform/linux/DolphinFileManager.cpp b/src/MEGASync/platform/linux/DolphinFileManager.cpp
+--- a/src/MEGASync/platform/linux/DolphinFileManager.cpp
++++ b/src/MEGASync/platform/linux/DolphinFileManager.cpp
+@@ -1,6 +1,9 @@
+ #include "DolphinFileManager.h"
+ 
++#include <QDebug>
+ #include <QProcess>
++#include <QSettings>
++#include <QStandardPaths>
+ 
+ const QString DolphinFileManager::ShowSelectedInFolderParam = QLatin1String("--select");
+ const QString DolphinFileManager::OpenNewWindowParam = QLatin1String("--new-window");
+@@ -22,6 +25,43 @@ void DolphinFileManager::changeFolderIcon(const QString& folderPath, const QString& iconPath)
+ {
+     if (folderPath.isEmpty()) { return; }
+ 
++    if (qEnvironmentVariableIsSet("FLATPAK_ID"))
++    {
++        // Host Dolphin cannot resolve /app. Restore its normal folder icon only
++        // when this package's previous build installed the broken override.
++        const auto metadataPath = folderPath + QStringLiteral("/.directory");
++        const QSettings metadata(metadataPath, QSettings::IniFormat);
++        if (metadata.value(QStringLiteral("Desktop Entry/Icon")).toString() !=
++            QStringLiteral("/app/share/icons/hicolor/256x256/apps/nz.mega.MEGAsync.png"))
++        {
++            return;
++        }
++
++        auto program = QStandardPaths::findExecutable(QStringLiteral("kwriteconfig6"));
++        if (program.isEmpty())
++        {
++            program = QStandardPaths::findExecutable(QStringLiteral("kwriteconfig5"));
++        }
++        if (program.isEmpty())
++        {
++            qWarning() << "Cannot restore Dolphin folder icon: kwriteconfig is unavailable";
++            return;
++        }
++
++        QProcess process;
++        process.start(program, {QStringLiteral("--file"), metadataPath,
++                                QStringLiteral("--group"), QStringLiteral("Desktop Entry"),
++                                QStringLiteral("--key"), QStringLiteral("Icon"),
++                                QStringLiteral("--delete")});
++        if (!process.waitForFinished() || process.exitStatus() != QProcess::NormalExit ||
++            process.exitCode() != 0)
++        {
++            qWarning() << "Cannot restore Dolphin folder icon for" << folderPath
++                       << process.errorString() << process.readAllStandardError();
++        }
++        return;
++    }
++
+     QStringList programs = { QString::fromLatin1("kwriteconfig5"),
+                             QString::fromLatin1("kwriteconfig6") };
+ 

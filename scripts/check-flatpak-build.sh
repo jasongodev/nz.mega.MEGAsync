@@ -10,6 +10,9 @@ for resource in common qml light dark; do
     test -s "$build_dir/files/share/megasync/resources/Resources_${resource}.rcc"
 done
 
+flatpak build --runtime --readonly "$build_dir" \
+    sh -c 'command -v kwriteconfig6 || command -v kwriteconfig5'
+
 dependencies="$(flatpak build --runtime --readonly "$build_dir" \
     ldd /app/bin/megasync /app/bin/mega-desktop-app-gfxworker)"
 printf '%s\n' "$dependencies"

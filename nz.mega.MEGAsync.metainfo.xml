@@ -63,6 +63,11 @@
        <control>touch</control>
    </supports>
    <releases>
+       <release version="7.0.0.3-test3" date="2026-12-14">
+           <description>
+               <p>Restore the normal Dolphin folder icon instead of writing a sandbox-only custom icon path. Repair only the known broken override while preserving custom icons and other folder metadata.</p>
+           </description>
+       </release>
        <release version="7.0.0.3-test2" date="2026-12-14">
            <description>
                <p>Allow direct access to the home directory and mounted media under /run/media so selected sync folders can use host filesystem change notifications. Native portal dialogs remain enabled. Previously saved document-portal sync paths must be reselected.</p>
