@@ -4,10 +4,7 @@
 #include <QDir>
 #include <QFile>
 #include <QSettings>
-#include <QStandardPaths>
 #include <QTemporaryDir>
-
-#include <cstdlib>
 
 namespace
 {
@@ -38,10 +35,6 @@ int main(int argc, char** argv)
 {
     QCoreApplication app(argc, argv);
     qputenv("FLATPAK_ID", "nz.mega.MEGAsync");
-    require(!QStandardPaths::findExecutable(QStringLiteral("kwriteconfig6")).isEmpty() ||
-                !QStandardPaths::findExecutable(QStringLiteral("kwriteconfig5")).isEmpty(),
-            "The runtime's KDE metadata editor is required");
-
     QTemporaryDir fixture;
     require(fixture.isValid(), "Cannot create folder fixture");
     const auto folder = fixture.path();
@@ -93,6 +86,17 @@ int main(int argc, char** argv)
     const auto unrelated = read(path);
     DolphinFileManager::changeFolderIcon(folder, brokenIcon);
     require(read(path) == unrelated, "Metadata without an Icon override changed");
+
+    write(path, "# Preserve CRLF\r\n[Desktop Entry]\r\n"
+                "Icon=/app/share/icons/hicolor/256x256/apps/nz.mega.MEGAsync.png\r\n"
+                "Name[$e]=Keep $HOME\r\n[Other]\r\n"
+                "Icon=/app/share/icons/hicolor/256x256/apps/nz.mega.MEGAsync.png");
+    DolphinFileManager::changeFolderIcon(folder, brokenIcon);
+    require(read(path) ==
+                "# Preserve CRLF\r\n[Desktop Entry]\r\n"
+                "Name[$e]=Keep $HOME\r\n[Other]\r\n"
+                "Icon=/app/share/icons/hicolor/256x256/apps/nz.mega.MEGAsync.png",
+            "Cleanup changed unrelated bytes, line endings or another group's Icon");
     qInfo("Folder icon checks passed: default fallback, old override repair, "
           "idempotence and custom metadata preservation");
 }
