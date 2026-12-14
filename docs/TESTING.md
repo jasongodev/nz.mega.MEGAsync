@@ -17,13 +17,14 @@ does not represent MEGA or claim endorsement.
 
 ## Install
 
-The [previous verified bundle is available here](https://github.com/NaridaL/nz.mega.MEGAsync/actions/runs/49177375717/artifacts/16704957267)
-(GitHub sign-in required, expires January 13, 2027). It is about 279 MiB to
+The [verified replacement bundle, `7.0.0.3-test2`, is available here](https://github.com/NaridaL/nz.mega.MEGAsync/actions/runs/49190154390/artifacts/16708202343)
+(GitHub sign-in required, expires January 13, 2027). It is about 277 MiB to
 download and 1.3 GB installed, plus the KDE runtime if needed. Its
-[successful build run](https://github.com/NaridaL/nz.mega.MEGAsync/actions/runs/49177375717)
-identifies source revision `a9c49fceb401bd03d9eac0bee5eaa127e7def003`.
-It does **not** contain the new direct-filesystem permission fix. Use a
-replacement only after its successful build and checks are reported.
+[successful build run](https://github.com/NaridaL/nz.mega.MEGAsync/actions/runs/49190154390)
+identifies source revision `ab578177025cedd3b13cf5c551554c98dc055c07`.
+The real portal bypass, direct host inode/write access and live nested
+host-change notifications passed for both grants on two sandbox launches.
+Authenticated MEGA sync and actual Deck/card behavior still need your test.
 
 Switch to Desktop Mode. Download and extract the `MEGAsync-x86_64-test`
 artifact from a successful

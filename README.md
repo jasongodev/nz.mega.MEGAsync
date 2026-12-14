@@ -9,12 +9,13 @@ dependency sources. It uses the **KDE 6.10 / Qt 6** runtime, application ID
 
 ## Get a test bundle
 
-The [previous x86_64 test bundle](https://github.com/NaridaL/nz.mega.MEGAsync/actions/runs/49177375717/artifacts/16704957267)
-does **not** contain the direct-filesystem permission fix below. Its
-[build run](https://github.com/NaridaL/nz.mega.MEGAsync/actions/runs/49177375717)
-passed the runtime smoke checks. It was built from revision
-`a9c49fceb401bd03d9eac0bee5eaa127e7def003`; it has not been tested on Steam Deck
-hardware or published to the signed Pages remote.
+The [replacement x86_64 test bundle, `7.0.0.3-test2`](https://github.com/NaridaL/nz.mega.MEGAsync/actions/runs/49190154390/artifacts/16708202343)
+is ready for a **disposable-folder Desktop Mode test**. Its
+[successful build run](https://github.com/NaridaL/nz.mega.MEGAsync/actions/runs/49190154390)
+passed startup, real portal-bypass and live host-notification checks. It was
+built from revision `ab578177025cedd3b13cf5c551554c98dc055c07`.
+It has not been tested on Steam Deck hardware or published to the signed Pages
+remote. **Read the broadened permissions and saved-sync migration guidance below.**
 
 Open [Build test bundle runs](https://github.com/NaridaL/nz.mega.MEGAsync/actions/workflows/build-test-bundle.yml),
 select a **successful** run for the desired revision, and download the
@@ -23,7 +24,7 @@ artifacts, and they expire after 30 days. A manifest update or a running workflo
 does **not** mean a usable build exists.
 
 The ZIP contains `MEGAsync-x86_64-test.flatpak` and its SHA-256 checksum.
-The first bundle is about 279 MiB to download and 1.3 GB installed, plus the KDE
+The bundle is about 277 MiB to download and 1.3 GB installed, plus the KDE
 runtime if it is not already present.
 These are **unsigned, experimental bundles**, separate from the signed Pages
 repository. Do not disable signature verification on the signed remote.
