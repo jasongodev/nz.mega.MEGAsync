@@ -9,6 +9,13 @@ dependency sources. It uses the **KDE 6.10 / Qt 6** runtime, application ID
 
 ## Get a test bundle
 
+The [first verified x86_64 test bundle](https://github.com/NaridaL/nz.mega.MEGAsync/actions/runs/49177375717/artifacts/16704957267)
+is ready for a **disposable-folder Desktop Mode test**. Its
+[build run](https://github.com/NaridaL/nz.mega.MEGAsync/actions/runs/49177375717)
+passed the runtime smoke checks. It was built from revision
+`a9c49fceb401bd03d9eac0bee5eaa127e7def003`; it has not been tested on Steam Deck
+hardware or published to the signed Pages remote.
+
 Open [Build test bundle runs](https://github.com/NaridaL/nz.mega.MEGAsync/actions/workflows/build-test-bundle.yml),
 select a **successful** run for the desired revision, and download the
 `MEGAsync-x86_64-test` artifact. GitHub requires signing in to download Actions
@@ -16,6 +23,8 @@ artifacts, and they expire after 30 days. A manifest update or a running workflo
 does **not** mean a usable build exists.
 
 The ZIP contains `MEGAsync-x86_64-test.flatpak` and its SHA-256 checksum.
+The first bundle is about 279 MiB to download and 1.3 GB installed, plus the KDE
+runtime if it is not already present.
 These are **unsigned, experimental bundles**, separate from the signed Pages
 repository. Do not disable signature verification on the signed remote.
 

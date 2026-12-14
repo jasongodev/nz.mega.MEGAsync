@@ -11,6 +11,12 @@ does not represent MEGA or claim endorsement.
 
 ## Install
 
+The [first verified bundle is available here](https://github.com/NaridaL/nz.mega.MEGAsync/actions/runs/49177375717/artifacts/16704957267)
+(GitHub sign-in required, expires January 13, 2027). It is about 279 MiB to
+download and 1.3 GB installed, plus the KDE runtime if needed. Its
+[successful build run](https://github.com/NaridaL/nz.mega.MEGAsync/actions/runs/49177375717)
+identifies source revision `a9c49fceb401bd03d9eac0bee5eaa127e7def003`.
+
 Switch to Desktop Mode. Download and extract the `MEGAsync-x86_64-test`
 artifact from a successful
 [build run](https://github.com/NaridaL/nz.mega.MEGAsync/actions/workflows/build-test-bundle.yml).
