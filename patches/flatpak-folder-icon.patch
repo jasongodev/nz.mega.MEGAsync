@@ -85,3 +85,19 @@ diff --git a/src/MEGASync/platform/linux/DolphinFileManager.cpp b/src/MEGASync/p
      QStringList programs = { QString::fromLatin1("kwriteconfig5"),
                              QString::fromLatin1("kwriteconfig6") };
  
+diff --git a/src/MEGASync/syncs/control/SyncInfo.cpp b/src/MEGASync/syncs/control/SyncInfo.cpp
+--- a/src/MEGASync/syncs/control/SyncInfo.cpp
++++ b/src/MEGASync/syncs/control/SyncInfo.cpp
+@@ -124,6 +124,11 @@ void SyncInfo::activateSync(std::shared_ptr<SyncSettings> syncSetting)
+ {
+     // set sync UID
+-    if (syncSetting->getSyncID().isEmpty())
++    const bool newSync = syncSetting->getSyncID().isEmpty();
++    if (newSync)
+     {
+         syncSetting->setSyncID(QUuid::createUuid().toString().toUpper());
++    }
++    // Also repair old sandbox-only folder icon paths when saved Flatpak syncs reactivate.
++    if (newSync || qEnvironmentVariableIsSet("FLATPAK_ID"))
++    {
+         Platform::getInstance()->syncFolderAdded(syncSetting->getLocalFolder(), syncSetting->name(true), syncSetting->getSyncID());
