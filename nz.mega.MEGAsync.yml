@@ -19,6 +19,7 @@ finish-args:
   - --talk-name=org.freedesktop.Notifications
   - --talk-name=org.kde.StatusNotifierWatcher
 build-options:
+  strip: true
   no-debuginfo: true
 cleanup:
   - '*.a'

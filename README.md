@@ -62,6 +62,8 @@ or build-time network permission. The codec helper applies the **pinned SDK's
 own** FreeImage and JPEG XR patches, including its security fixes. SDK libraries
 (Qt, FFmpeg, OpenSSL, curl, ICU, SQLite and common image codecs) come from the KDE
 SDK/runtime; additional libraries are declared in the manifest.
+Release binaries are stripped of debug symbols to keep bundle and repository
+object sizes suitable for distribution.
 
 The workflow builds on an x86_64 Ubuntu runner, checks the installed executable,
 graphics worker, desktop entry, icons, RCC resources and shared libraries, and
