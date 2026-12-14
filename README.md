@@ -9,8 +9,8 @@ dependency sources. It uses the **KDE 6.10 / Qt 6** runtime, application ID
 
 ## Get a test bundle
 
-The [first verified x86_64 test bundle](https://github.com/NaridaL/nz.mega.MEGAsync/actions/runs/49177375717/artifacts/16704957267)
-is ready for a **disposable-folder Desktop Mode test**. Its
+The [previous x86_64 test bundle](https://github.com/NaridaL/nz.mega.MEGAsync/actions/runs/49177375717/artifacts/16704957267)
+does **not** contain the direct-filesystem permission fix below. Its
 [build run](https://github.com/NaridaL/nz.mega.MEGAsync/actions/runs/49177375717)
 passed the runtime smoke checks. It was built from revision
 `a9c49fceb401bd03d9eac0bee5eaa127e7def003`; it has not been tested on Steam Deck
@@ -65,23 +65,47 @@ SDK/runtime; additional libraries are declared in the manifest.
 The workflow builds on an x86_64 Ubuntu runner, checks the installed executable,
 graphics worker, desktop entry, icons, RCC resources and shared libraries, and
 attempts an isolated offscreen startup against the **Platform runtime, not the
-SDK**. These are build/smoke checks, **not Steam Deck
-hardware, authentication or sync tests**.
+SDK**. It also checks the real document portal's direct-access bypass and
+host inode identity, write access and nested host-change notifications inside
+the installed sandbox, on two launches, for both home and `/run/media`.
+These are automated packaging checks, **not Steam Deck hardware,
+authentication, end-to-end MEGA sync or physical SD-card tests**.
 
-## Deliberate first-build limits
+## Filesystem permissions and local-change detection
 
-Only `~/MEGA-Test` is exposed for sync, not the home directory, Documents,
-Downloads, desktop, SD card or host autostart directory. The private Flatpak
-configuration directory remains writable as usual. Network, GPU, audio, the
-display connection, notifications and the KDE tray watcher are enabled.
+At the user's request, the manifest grants **read/write access to the home
+directory and all of `/run/media`, recursively**, subject to Flatpak's reserved
+path exclusions. This includes personal files and settings and mounted cards
+under `/run/media`, even when they are not selected for syncing. These grants are
+portable: `home` follows the current user, and `/run/media` is not tied to a
+particular card label, UUID or user name. There is no blanket `host` grant.
+
+The native folder/file pickers and document portal remain enabled. For an
+already accessible directory, the portal can return the original host path
+instead of a document-FUSE alias. This matters because host-side modifications
+do not reliably notify watchers on the portal alias
+([upstream report](https://github.com/flatpak/xdg-desktop-portal/issues/567)).
+The pinned SDK normally relies on those notifications; restarting triggers a
+fresh scan, explaining why previously missed uploads can then appear.
+
+An update does **not** rewrite an existing sync's saved portal path. Follow
+[the test instructions](docs/TESTING.md) to stop/recreate only the disposable
+test sync with a direct path, without deleting local or cloud data.
+Do not sync valuable games, saves or a whole home/card while testing.
+
+Network, GPU, audio, the display connection, notifications and the KDE tray
+watcher remain enabled. Host autostart integration is not configured.
+
+## Deliberate build limits
 
 Image and video thumbnail generation and MediaInfo metadata remain enabled.
 PDF thumbnail generation is disabled to avoid the large, separately maintained
 PDFium/Chromium build. PDFs and all other ordinary file types can still sync.
 Crash uploading/Breakpad, host file-manager extensions, the upstream updater,
 and host autostart integration are not included. Do not enable autostart in the
-application for this test. Gaming Mode, SD-card access and polished background
-startup are out of scope.
+application for this test. Gaming Mode and polished background startup are out
+of scope. Physical SD-card removal/reinsertion behavior is not verified; quit
+before ejecting and confirm the same mounted path before resuming.
 
 The old vcpkg overlays and historical patches remain in the repository for
 reference but are not used by the new manifest.

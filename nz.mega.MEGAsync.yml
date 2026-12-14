@@ -9,7 +9,8 @@ rename-icon: mega
 copy-icon: true
 finish-args:
   - --device=dri
-  - --filesystem=~/MEGA-Test:create
+  - --filesystem=home
+  - --filesystem=/run/media
   - --share=ipc
   - --share=network
   - --socket=pulseaudio

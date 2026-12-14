@@ -4,6 +4,12 @@ This is an unofficial, unsigned experimental build for x86_64.
 Use only a disposable local folder and a disposable folder in your MEGA account.
 No Steam Deck hardware tests are implied by a successful CI build.
 
+**Permissions have intentionally broadened:** the replacement manifest grants
+read/write access to the entire home directory and everything under
+`/run/media`, including unsynced files, personal settings and mounted cards.
+These are the explicitly requested permissions, not a disposable-folder sandbox.
+Keep the actual test sync confined to disposable data.
+
 MEGAsync is by Mega Limited. Before using this build, read and agree to the
 [MEGA Limited Code Licence](https://github.com/meganz/MEGAsync/blob/0e5d9185aa6e4e916fb931e5874db10c31e77030/LICENCE.md)
 and the linked MEGA terms. This packaging is for non-commercial testing and
@@ -11,11 +17,13 @@ does not represent MEGA or claim endorsement.
 
 ## Install
 
-The [first verified bundle is available here](https://github.com/NaridaL/nz.mega.MEGAsync/actions/runs/49177375717/artifacts/16704957267)
+The [previous verified bundle is available here](https://github.com/NaridaL/nz.mega.MEGAsync/actions/runs/49177375717/artifacts/16704957267)
 (GitHub sign-in required, expires January 13, 2027). It is about 279 MiB to
 download and 1.3 GB installed, plus the KDE runtime if needed. Its
 [successful build run](https://github.com/NaridaL/nz.mega.MEGAsync/actions/runs/49177375717)
 identifies source revision `a9c49fceb401bd03d9eac0bee5eaa127e7def003`.
+It does **not** contain the new direct-filesystem permission fix. Use a
+replacement only after its successful build and checks are reported.
 
 Switch to Desktop Mode. Download and extract the `MEGAsync-x86_64-test`
 artifact from a successful
@@ -56,6 +64,25 @@ The checksum detects corruption, not an independently authenticated publisher.
 The bundle is unsigned; the existing signed Pages remote is a different
 distribution route. Do not turn off verification for that remote.
 
+## Replace the previous disposable test sync
+
+The update does not translate saved `/run/user/.../doc/...` or
+`/run/flatpak/doc/...` roots into host paths. Do not keep testing against a saved
+portal root and assume that installing the update changes it.
+
+Quit the old app before updating. In the updated app's **Synced folders**
+settings, stop/remove **only the disposable test sync configuration** if it
+still uses a portal path. Do not delete the local folder, cloud folder or their
+contents. Check any removal prompt carefully: remove the sync relationship,
+not the data. If needed, copy the disposable test files elsewhere first.
+
+Create the test sync again using **Choose** and select `/home/deck/MEGA-Test`
+(or your actual home path). The native picker stays enabled; the newly granted
+directory should now be returned as the real host path. Verify that the path
+in MEGAsync is not under either document-portal directory before proceeding.
+If it is still a portal path, stop and report it rather than changing more
+permissions or restarting repeatedly to force scans.
+
 ## Test in this order
 
 1. Confirm the login window renders, sign in, and verify any two-factor prompt.
@@ -63,15 +90,31 @@ distribution route. Do not turn off verification for that remote.
    cloud folder. Do not accept a wizard default that syncs your entire drive.
    If a folder picker proposes an unavailable directory, navigate to
    `/home/deck/MEGA-Test` (or your actual home directory).
-2. Create a small text file locally and confirm its contents appear on MEGA's
-   website. Create another file on the website and confirm it downloads into
-   `~/MEGA-Test`. Rename and delete disposable files in both directions.
+2. With the app left running, use Dolphin to create a small `.txt` file in the
+   host folder and confirm it uploads **without restarting MEGAsync**. Repeat
+   inside an existing nested folder and inside a newly created nested folder.
+   Edit, rename and delete disposable files locally and confirm each change
+   reaches MEGA's website. This specifically tests host-side change detection.
+   Create another file on the website and confirm it downloads into
+   `~/MEGA-Test`; repeat cloud-side edits, renames and deletions.
 3. Check that the tray icon opens the app and that the app can be quit cleanly.
    Restart it with the same Flatpak command and confirm the test sync resumes.
 4. With only disposable files involved, go offline, modify a test file, restore
    connectivity, and confirm convergence without unexpected conflict/deletion.
 5. Suspend/resume the Deck and confirm the app reconnects and sync resumes.
-   Leave Gaming Mode, SD-card folders and autostart for later work.
+   Leave Gaming Mode and autostart for later work.
+
+For an optional card test, mount it **before starting the app** and use a new
+empty `MEGA-Test` folder under its actual `/run/media/...` mount, never the card
+root or valuable game/save folders. Repeat the live nested-file test above.
+Permission to `/run/media` covers all its descendants, but it does not promise
+hotplug discovery or a stable mount path when a card is relabeled/reformatted.
+Pause the sync and quit MEGAsync before removing the card. Remount it at the
+same path and confirm the real test files are present before restarting and
+resuming. Do not create an empty replacement directory at an absent card's
+old mount path. If its mount path changes, stop and reselect/recreate only the
+disposable test sync. Physical card removal/reinsertion is not an automated
+build check.
 
 Image/video thumbnails and media metadata are built in. PDF thumbnail generation,
 crash uploading, host file-manager integration, upstream self-updating and host
