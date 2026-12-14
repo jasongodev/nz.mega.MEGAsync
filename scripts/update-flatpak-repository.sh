@@ -4,7 +4,7 @@ set -euo pipefail
 : "${FLATPAK_GPG_KEY:?Set FLATPAK_GPG_KEY to the repository signing key fingerprint}"
 
 cd "$(dirname "$0")/.."
-site=docs
+site="${FLATPAK_SITE_DIR:-docs}"
 repository="$site/repo"
 base_url=https://naridal.github.io/nz.mega.MEGAsync
 
@@ -29,14 +29,25 @@ fi
 mkdir -p "$repository"
 ostree --repo="$repository" init --mode=archive-z2
 
+gpg --batch --export "$fingerprint" > "$site/signing-key.gpg"
+printf '%s\n' "$fingerprint" > "$site/signing-key.fingerprint"
+description="Signed testing repository. Initially empty until the first application build is published."
+if [[ "$(ostree --repo="$repository" refs app/nz.mega.MEGAsync/x86_64/test)" == \
+    "app/nz.mega.MEGAsync/x86_64/test" ]]; then
+    description="Signed unofficial MEGAsync testing builds for Steam Deck Desktop Mode."
+fi
+
 flatpak build-update-repo \
     --gpg-sign="$fingerprint" \
     --gpg-homedir="${GNUPGHOME:-$HOME/.gnupg}" \
+    --gpg-import="$site/signing-key.gpg" \
     --title="NaridaL MEGAsync Testing" \
+    --comment="Unofficial MEGAsync testing builds for Steam Deck" \
+    --description="$description" \
+    --homepage="https://github.com/NaridaL/nz.mega.MEGAsync" \
+    --default-branch=test \
     "$repository"
 
-gpg --batch --export "$fingerprint" > "$site/signing-key.gpg"
-printf '%s\n' "$fingerprint" > "$site/signing-key.fingerprint"
 public_key="$(base64 --wrap=0 "$site/signing-key.gpg")"
 
 cat > "$site/megasync.flatpakrepo" <<EOF
@@ -45,6 +56,7 @@ Title=NaridaL MEGAsync Testing
 Url=$base_url/repo/
 Homepage=https://github.com/NaridaL/nz.mega.MEGAsync
 Comment=Unofficial MEGAsync testing builds for Steam Deck
-Description=Signed testing repository. Initially empty until the first application build is published.
+Description=$description
+DefaultBranch=test
 GPGKey=$public_key
 EOF
